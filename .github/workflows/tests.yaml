@@ -1,5 +1,4 @@
 name: Tests
-
 on:
   workflow_dispatch:
   push:
@@ -13,12 +12,10 @@ on:
       - reopened
       - synchronize
       - ready_for_review
-
 # Cancel previous runs for the same branch or pull request automatically
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-
 jobs:
   tests:
     name: Build, Test, lint and Format
@@ -29,14 +26,12 @@ jobs:
     # runs-on: ubuntu-latest
     runs-on: ubuntu-24.04
     if: github.event.pull_request.draft == false
-
     steps:
       - uses: actions/checkout@v7
       - name: Install Linux Packages
         run: |
           sudo apt-get update
           sudo apt-get install -y libudev-dev
-
       - name: Restore cached bazel vendor
         id: bazel-vendor-restore
         uses: actions/cache/restore@v6
@@ -47,7 +42,6 @@ jobs:
           restore-keys: |
             bazel-vendor-${{ runner.os }}-
             bazel-vendor-
-
       # TODO(34): run integraiton tests only if the physical device is present
       - name: hidapi-cpp - Test, lint and format
         env:
@@ -57,7 +51,6 @@ jobs:
           bazel vendor --config=ci //...
           bazel test --config=ci -- //... -//tests/integration/...
           bazel run --config=ci //tools/format:format.check
-
       - name: ratbag-cpp - Test, lint and format
         env:
           BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
@@ -65,7 +58,6 @@ jobs:
           bazel vendor --config=ci //...
           bazel test --config=ci //...
           bazel run --config=ci //tools/format:format.check
-
       - name: Save bazel vendor to github cache
         if: github.ref == 'refs/heads/main'
         id: cache-primes-save

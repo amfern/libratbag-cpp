@@ -47,9 +47,9 @@ class HIDDevice {
     return HIDDevice(handle, std::forward<T>(device_info));
   };
 
-  HIDDevice(const HIDDevice& other) = delete;           // copy constructor
+  HIDDevice(HIDDevice const& other) = delete;           // copy constructor
   HIDDevice(HIDDevice&& other) noexcept;                // move constructor
-  HIDDevice& operator=(const HIDDevice& rhs) = delete;  // copy operator
+  HIDDevice& operator=(HIDDevice const& rhs) = delete;  // copy operator
   HIDDevice& operator=(HIDDevice&& rhs) noexcept;       // move operator
 
   ~HIDDevice();  // destructor

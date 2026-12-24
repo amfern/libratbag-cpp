@@ -84,7 +84,7 @@ template <>
 struct formatter<hidapi::detail::HidBusTypeInternal> : formatter<string_view> {
   template <class FormatContext>
   typename FormatContext::iterator
-  format(const hidapi::detail::HidBusTypeInternal& bus_type, FormatContext& ctx) const {
+  format(hidapi::detail::HidBusTypeInternal const& bus_type, FormatContext& ctx) const {
     auto name = hidapi::detail::bus_type_to_string(bus_type);
     return format_to(ctx.out(), "{}", name);
   }

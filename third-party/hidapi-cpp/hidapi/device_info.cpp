@@ -16,7 +16,7 @@ ProductID DeviceID::pid() const { return pid_; }
 
 VendorID DeviceID::vid() const { return vid_; }
 
-std::ostream& operator<<(std::ostream& os, const DeviceID& di) {
+std::ostream& operator<<(std::ostream& os, DeviceID const& di) {
   os << std::format("{}", di);
   return os;
 }
@@ -26,12 +26,12 @@ std::string HIDAPIString::toString() const {
   return converter.to_bytes(data());
 };
 
-std::ostream& operator<<(std::ostream& os, const HIDAPIString& s) {
+std::ostream& operator<<(std::ostream& os, HIDAPIString const& s) {
   os << std::format("{}", s);
   return os;
 }
 
-const HIDDeviceInfoList HIDDeviceInfo::enumerate_hid_devices() {
+HIDDeviceInfoList const HIDDeviceInfo::enumerate_hid_devices() {
   struct hid_device_info* cur_dev;
   cur_dev = hid_enumerate(0, 0);  // 0,0 = find all devices
 
@@ -166,7 +166,7 @@ HidBusType HIDDeviceInfo::bus_type() const {
   return static_cast<HidBusType>(device_info_->bus_type);
 }
 
-std::ostream& operator<<(std::ostream& os, const HIDDeviceInfo& info) {
+std::ostream& operator<<(std::ostream& os, HIDDeviceInfo const& info) {
   os << std::format("{}", info);
   return os;
 }
