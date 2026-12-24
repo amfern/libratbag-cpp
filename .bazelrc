@@ -23,6 +23,7 @@ build:lint --aspects=//tools/lint/cpp:linters.bzl%clang_tidy
 build:lint --aspects=//tools/lint/cpp:linters.bzl%cppcheck
 build:lint --aspects=//tools/lint/starlark:linters.bzl%buildifier
 build:lint --aspects=//tools/lint/shell:linters.bzl%shellcheck
+build:lint --aspects=//tools/lint/yaml:linters.bzl%yamllint
 build:lint --output_groups=rules_lint_human
 # build:lint --@rules_lint//lint:fail_on_violation
 build:lint //...

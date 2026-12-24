@@ -4,7 +4,6 @@
 # backwards compatibility break. For set (1), we maintain a small set of
 # deviations with documented justifications which likely will be removed in
 # future updates to the standard.
-
 # (1)
 # We have the following deviations from the standard set of checks. Everything
 # in this list is disabled where as in the official config it is enabled:

@@ -33,6 +33,34 @@ npm.npm_translate_lock(
 use_repo(npm, "npm")
 
 ############################################################################
+# configure python tools
+############################################################################
+# TODO: maybe move it to the /tools/tools.MODULE.bazel ?
+bazel_dep(name = "rules_python", version = "1.8.1")
+
+python_version = "3.14"
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    python_version = python_version,
+)
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip", dev_dependency = True)
+pip.parse(
+    hub_name = "pip",
+    python_version = python_version,
+    requirements_lock = "//tools:requirements.txt",
+)
+use_repo(pip, "pip")
+
+bazel_dep(name = "hedron_compile_commands", dev_dependency = True)
+git_override(
+    module_name = "hedron_compile_commands",
+    commit = "0e990032f3c5a866e72615cf67e5ce22186dcb97",
+    remote = "https://github.com/helly25/bazel-compile-commands-extractor.git",
+)
+
+############################################################################
 # configure linters
 ############################################################################
 bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True, repo_name = "rules_lint")
@@ -50,27 +78,3 @@ bazel_dep(name = "rules_shell", version = "0.6.1", dev_dependency = True)
 bazel_dep(name = "bazel_skylib", version = "1.9.2", dev_dependency = True)
 bazel_dep(name = "bazel_lib", version = "3.0.0", dev_dependency = True)
 bazel_dep(name = "buildifier_prebuilt", version = "8.5.1.4", dev_dependency = True)
-
-############################################################################
-# configure hedron plugin
-############################################################################
-bazel_dep(name = "rules_python", version = "1.8.1", dev_dependency = True)
-
-python = use_extension("@rules_python//python/extensions:python.bzl", "python", dev_dependency = True)
-python.toolchain(
-    # TODO: remove this when `ignore_root_user_error` is hermetic
-    # https://github.com/bazelbuild/rules_python/issues/2016
-    ignore_root_user_error = True,
-    python_version = "3.10",
-)
-python.toolchain(
-    ignore_root_user_error = True,
-    python_version = "3.12",
-)
-
-bazel_dep(name = "hedron_compile_commands", dev_dependency = True)
-git_override(
-    module_name = "hedron_compile_commands",
-    commit = "0e990032f3c5a866e72615cf67e5ce22186dcb97",
-    remote = "https://github.com/helly25/bazel-compile-commands-extractor.git",
-)
