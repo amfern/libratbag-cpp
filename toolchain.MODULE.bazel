@@ -23,10 +23,10 @@ register_toolchains(
 ############################################################################
 # configure linters
 ############################################################################
-bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
+bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True, repo_name = "rules_lint")
 
 # C++ linter tools
-lint_tools = use_extension("@aspect_rules_lint//lint:extensions.bzl", "tools", dev_dependency = True)
+lint_tools = use_extension("@rules_lint//lint:extensions.bzl", "tools", dev_dependency = True)
 lint_tools.cppcheck()
 use_repo(
     lint_tools,

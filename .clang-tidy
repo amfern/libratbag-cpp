@@ -1,1 +1,1 @@
-tools/lint/.clang-tidy
+tools/lint/cpp/.clang-tidy

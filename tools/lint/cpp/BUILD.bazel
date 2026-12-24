@@ -1,8 +1,6 @@
 load("@bazel_skylib//rules:native_binary.bzl", "native_binary")
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 
-package(default_visibility = ["//:__subpackages__"])
-
 native_binary(
     name = "clang_tidy",
     src = select(
@@ -25,7 +23,7 @@ genrule(
     name = "cppcheck_wrapper",
     srcs = ["cppcheck_wrapper.sh.tpl"],
     outs = ["cppcheck_wrapper.sh"],
-    cmd = "cp $(location cppcheck_wrapper.sh.tpl) $@",
+    cmd = "cp $(execpath cppcheck_wrapper.sh.tpl) $@",
 )
 
 sh_binary(
@@ -40,7 +38,12 @@ sh_binary(
 exports_files(
     [
         ".clang-tidy",
-        ".shellcheckrc",
     ],
     visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "package",
+    srcs = glob(["**"]),
+    visibility = ["//internal/tools:__pkg__"],
 )
