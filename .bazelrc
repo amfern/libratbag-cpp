@@ -26,7 +26,6 @@ build:lint --aspects=//tools/lint/shell:linters.bzl%shellcheck
 build:lint --aspects=//tools/lint/yaml:linters.bzl%yamllint
 build:lint --output_groups=rules_lint_human
 # build:lint --@rules_lint//lint:fail_on_violation
-build:lint //...
 
 build:macos --macos_minimum_os=14.0 --host_macos_minimum_os=14.0
 build:macos --features=oso_prefix_is_pwd
