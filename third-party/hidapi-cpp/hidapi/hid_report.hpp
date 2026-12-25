@@ -31,8 +31,8 @@ class HIDReport : private hidapi::detail::HIDReportInternal {
   // forward the constructors from base class
   using hidapi::detail::HIDReportInternal::HIDReportInternal;
 
-  bool operator==(const HIDReport& rhs) const = default;
-  std::strong_ordering operator<=>(const HIDReport& rhs) const = default;
+  bool operator==(HIDReport const& rhs) const = default;
+  std::strong_ordering operator<=>(HIDReport const& rhs) const = default;
 
   using hidapi::detail::HIDReportInternal::buffer;
   using hidapi::detail::HIDReportInternal::report;

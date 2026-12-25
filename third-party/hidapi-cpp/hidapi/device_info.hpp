@@ -19,13 +19,13 @@ class DeviceID {
   VendorID vid() const;
   ProductID pid() const;
 
-  bool operator==(const DeviceID&) const = default;
+  bool operator==(DeviceID const&) const = default;
 
  private:
   VendorID vid_;
   ProductID pid_;
 
-  friend std::ostream& operator<<(std::ostream& os, const DeviceID& di);
+  friend std::ostream& operator<<(std::ostream& os, DeviceID const& di);
   friend class HIDDeviceInfo;
 };
 
@@ -60,7 +60,7 @@ class HIDDeviceInfo;
 class HIDAPIString : public std::wstring_view {
  public:
   std::string toString() const;
-  friend std::ostream& operator<<(std::ostream& os, const HIDAPIString& s);
+  friend std::ostream& operator<<(std::ostream& os, HIDAPIString const& s);
 };
 using ReleaseNumber = uint16_t;
 using UsagePage = uint16_t;
@@ -76,15 +76,15 @@ class HIDDeviceInfo {
   // - comparitors
   // - member function
  public:
-  static const HIDDeviceInfoList enumerate_hid_devices();
+  static HIDDeviceInfoList const enumerate_hid_devices();
 
-  friend std::ostream& operator<<(std::ostream& os, const HIDDeviceInfo& info);
+  friend std::ostream& operator<<(std::ostream& os, HIDDeviceInfo const& info);
 
   ~HIDDeviceInfo();  // destructor
 
-  HIDDeviceInfo(const HIDDeviceInfo& other) = delete;           // copy constructor
+  HIDDeviceInfo(HIDDeviceInfo const& other) = delete;           // copy constructor
   HIDDeviceInfo(HIDDeviceInfo&& other) noexcept;                // move constructor
-  HIDDeviceInfo& operator=(const HIDDeviceInfo& rhs) = delete;  // copy operator
+  HIDDeviceInfo& operator=(HIDDeviceInfo const& rhs) = delete;  // copy operator
   HIDDeviceInfo& operator=(HIDDeviceInfo&& rhs) noexcept;       // move operator
 
   bool isValid() const;
@@ -129,14 +129,14 @@ namespace std {
 
 template <>
 struct formatter<hidapi::DeviceID> : formatter<string_view> {
-  auto format(const hidapi::DeviceID& id, auto& ctx) const {
+  auto format(hidapi::DeviceID const& id, auto& ctx) const {
     return format_to(ctx.out(), "DeviceID(vid: {:#06x}, pid: {:#06x})", id.vid(), id.pid());
   }
 };
 
 template <>
 struct formatter<hidapi::HIDAPIString> : formatter<string_view> {
-  auto format(const hidapi::HIDAPIString& hidapi_string, auto& ctx) const {
+  auto format(hidapi::HIDAPIString const& hidapi_string, auto& ctx) const {
     std::string string_utf8 = hidapi_string.toString();
     return format_to(ctx.out(), "{}", string_utf8);
   }
@@ -144,7 +144,7 @@ struct formatter<hidapi::HIDAPIString> : formatter<string_view> {
 
 template <>
 struct formatter<hidapi::HIDDeviceInfo> : formatter<string_view> {
-  auto format(const hidapi::HIDDeviceInfo& info, auto& ctx) const {
+  auto format(hidapi::HIDDeviceInfo const& info, auto& ctx) const {
     return format_to(
         ctx.out(),
         "HIDDeviceInfo(path: {}, deviceId: {}, serial_number: {}, "

@@ -19,11 +19,13 @@ build:ubsan --features=ubsan
 build:msan --features=msan
 
 # rules_lint
-build:lint --aspects=//tools/lint:linters.bzl%clang_tidy
-build:lint --aspects=//tools/lint:linters.bzl%cppcheck
-build:lint --aspects=//tools/lint:linters.bzl%buildifier
-build:lint --aspects=//tools/lint:linters.bzl%shellcheck
+build:lint --aspects=//tools/lint/cpp:linters.bzl%clang_tidy
+build:lint --aspects=//tools/lint/cpp:linters.bzl%cppcheck
+build:lint --aspects=//tools/lint/starlark:linters.bzl%buildifier
+build:lint --aspects=//tools/lint/shell:linters.bzl%shellcheck
+build:lint --aspects=//tools/lint/yaml:linters.bzl%yamllint
 build:lint --output_groups=rules_lint_human
+# build:lint --@rules_lint//lint:fail_on_violation
 
 build:macos --macos_minimum_os=14.0 --host_macos_minimum_os=14.0
 build:macos --features=oso_prefix_is_pwd

@@ -1,17 +1,12 @@
----
 ##### Options specified by the WPCS ####
 BasedOnStyle: Google
 Language: Cpp
-
 ColumnLimit: 120
-
 # Standardize pointer alignment.
 DerivePointerAlignment: false
 PointerAlignment: Left
-
 # Do not split clang-tidy suppression comments.
 CommentPragmas: "^ NOLINT(NEXTLINE|BEGIN|END)?"
-
 IncludeCategories:
   - Regex: hidapi/.*\.hpp
     Priority: 1
@@ -29,7 +24,13 @@ IncludeCategories:
     Priority: 2
     SortPriority: 0
     CaseSensitive: false
-
+# https://clang.llvm.org/docs/ClangFormatStyleOptions.html#qualifieralignment
+# https://clang.llvm.org/docs/ClangFormatStyleOptions.html#qualifierorder
+#
+# TODO: update after this is addressed and LLVM is updated:
+# https://github.com/llvm/llvm-project/issues/60866
+QualifierAlignment: Custom
+QualifierOrder: [restrict, friend, inline, static, constexpr, type, const, volatile]
 # Standardize on always breaking argument packs
 AlignAfterOpenBracket: BlockIndent
 AllowAllArgumentsOnNextLine: false

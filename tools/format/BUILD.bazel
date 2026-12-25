@@ -1,13 +1,41 @@
-load("@aspect_rules_lint//format:defs.bzl", "format_multirun")
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@npm//tools:prettier/package_json.bzl", prettier = "bin")
+load("@rules_lint//format:defs.bzl", "format_multirun")
 
 package(default_visibility = ["//:__subpackages__"])
+
+js_library(
+    name = "prettierrc",
+    srcs = ["prettier.config.cjs"],
+)
+
+prettier.prettier_binary(
+    name = "prettier",
+    data = [
+        ":prettierrc",
+    ],
+    env = {"BAZEL_BINDIR": "."},
+    fixed_args = [
+        "--config=\"$$JS_BINARY__RUNFILES\"/$(rlocationpath :prettierrc)",
+        "--log-level=warn",
+    ],
+)
 
 format_multirun(
     name = "format",
     c = "@llvm_toolchain_llvm//:bin/clang-format",
     cc = "@llvm_toolchain_llvm//:bin/clang-format",
-    cuda = "@llvm_toolchain_llvm//:bin/clang-format",
-    shell = "@aspect_rules_lint//format:shfmt",
+    markdown = ":prettier",
+    shell = "@rules_lint//format:shfmt",
     starlark = "@buildifier_prebuilt//:buildifier",
+    starlark_check_args = [
+        "-mode=check",
+        "-lint=warn",
+    ],
+    starlark_fix_args = [
+        "-mode=fix",
+        "-lint=fix",
+    ],
     visibility = ["//:__subpackages__"],
+    yaml = "@rules_lint//format:yamlfmt",
 )

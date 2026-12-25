@@ -37,7 +37,7 @@ struct hid_device_ {
   struct hid_device_info* device_info;
 };
 
-HID_API_EXPORT hid_device* HID_API_CALL hid_open_path(const char* path) {
+HID_API_EXPORT hid_device* HID_API_CALL hid_open_path(char const* path) {
   hid_device* dev = (hid_device*)calloc(1, sizeof(hid_device));
 
   if (dev == NULL) {
@@ -48,7 +48,7 @@ HID_API_EXPORT hid_device* HID_API_CALL hid_open_path(const char* path) {
   return dev;
 }
 
-int HID_API_EXPORT HID_API_CALL hid_write(hid_device* dev, const unsigned char* data, size_t length) { return length; }
+int HID_API_EXPORT HID_API_CALL hid_write(hid_device* dev, unsigned char const* data, size_t length) { return length; }
 
 int HID_API_EXPORT HID_API_CALL
 hid_read_timeout(hid_device* dev, unsigned char* data, size_t length, int milliseconds) {
@@ -59,7 +59,7 @@ hid_read_timeout(hid_device* dev, unsigned char* data, size_t length, int millis
   return length;
 }
 
-int HID_API_EXPORT HID_API_CALL hid_send_feature_report(hid_device* dev, const unsigned char* data, size_t length) {
+int HID_API_EXPORT HID_API_CALL hid_send_feature_report(hid_device* dev, unsigned char const* data, size_t length) {
   return length;
 }
 

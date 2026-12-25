@@ -1,0 +1,12 @@
+exports_files(
+    [
+        ".shellcheckrc",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "package",
+    srcs = glob(["**"]),
+    visibility = ["//internal/tools:__pkg__"],
+)
