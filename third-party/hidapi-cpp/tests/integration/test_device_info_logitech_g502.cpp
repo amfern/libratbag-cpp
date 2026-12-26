@@ -45,7 +45,8 @@ TEST(DeviceTestSuit, OpenDevice) {
       hidapi::HIDUsagePage::VendorDefinedStart,
       hidapi::HIDUsagePage::VendorDefinedStart
   };
-  // TODO:  device usage enum changes based on the usagePages
+  // TODO(ask): Usage enum changes based on the usagePage enum, they are connected.
+  //            What would the better way to represent such relationship.
   std::array<hidapi::Usage, 6> usages{0x02, 0x06, 0x01, 0x80, 0x01, 0x02};
 
   // C++23 structured binding with zip view
@@ -61,7 +62,6 @@ TEST(DeviceTestSuit, OpenDevice) {
     ASSERT_GT(info.release_number(), 0x100);  // eg: my mouse release is 0x301
     ASSERT_EQ(info.manufacturer_string().toString(), "Logitech");
     ASSERT_EQ(info.product_string().toString(), "Gaming Mouse G502");
-    // TODO: usage_page and usage are enums https://developer.mozilla.org/ja/docs/Web/API/HIDDevice/collections
     ASSERT_EQ(info.usage_page(), usagePage);  // eg. 0x01 means (mouse, keyboard)??
     ASSERT_EQ(info.usage(), usage);
     ASSERT_GE(info.interface_number(), 0);
