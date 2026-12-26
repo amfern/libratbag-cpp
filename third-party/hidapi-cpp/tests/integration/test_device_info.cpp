@@ -15,13 +15,11 @@ class DeviceInfoTestSuit : public ::testing::Test {
   // Member variables available to all tests in this fixture
   struct hid_device_info *devs, *cur_dev;
 
-  // 2. SetUp() runs before EVERY TEST_F in this suite
   void SetUp() override {
     devs = hid_enumerate(0, 0);  // 0,0 = find all devices
     cur_dev = devs;
   }
 
-  // 3. TearDown() runs after EVERY TEST_F in this suite
   void TearDown() override { hid_free_enumeration(devs); }
 };
 

@@ -18,7 +18,7 @@ static constexpr hidapi::VendorID G502_VID = 0x046d;
 static constexpr hidapi::ProductID G502_PID = 0xc332;
 
 // call the underlying API and compare the two...will work on all PC's
-TEST(DeviceTestSuit, OpenDevice) {
+TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
   // TODO(ask): how do catch error and return the std::vector out of the catch block?
   //            Because in this code, the std::vector is created, and then a new std::vector returned rom
   //            enumerate_hid_devices is copied over. will the copy constructor be called, Or there will be a copy
@@ -37,7 +37,7 @@ TEST(DeviceTestSuit, OpenDevice) {
   // Single USB can identify as multiple hid devices
   ASSERT_EQ(deviceInfos.size(), 6);
 
-  std::array<hidapi::HIDUsagePage, 6> usagePages{
+  std::array<hidapi::HIDUsagePage, 6> expectedUsagePages{
       hidapi::HIDUsagePage::GenericDesktopPage,
       hidapi::HIDUsagePage::GenericDesktopPage,
       hidapi::HIDUsagePage::ConsumerPage,
@@ -50,7 +50,7 @@ TEST(DeviceTestSuit, OpenDevice) {
   std::array<hidapi::Usage, 6> usages{0x02, 0x06, 0x01, 0x80, 0x01, 0x02};
 
   // C++23 structured binding with zip view
-  for (auto&& [info, usagePage, usage] : std::views::zip(deviceInfos, usagePages, usages)) {
+  for (auto&& [info, usagePage, usage] : std::views::zip(deviceInfos, expectedUsagePages, usages)) {
     EXPECT_TRUE(
         std::regex_match(info.path().begin(), info.path().end(), std::regex("/dev/hidraw\\d+"))
     );  // /dev/hidraw0
