@@ -16,7 +16,7 @@ TEST(DeviceInfoTest, CanEnumarate) {
   EXPECT_EQ(deviceInfo.release_number(), 1);
   EXPECT_EQ(deviceInfo.manufacturer_string().toString(), "mock manufacturer");
   EXPECT_EQ(deviceInfo.product_string().toString(), "mock product");
-  EXPECT_EQ(deviceInfo.usage_page(), 2);
+  EXPECT_EQ(deviceInfo.usage_page(), hidapi::HIDUsagePage::SimulationControlsPage);
   EXPECT_EQ(deviceInfo.usage(), 3);
   EXPECT_EQ(deviceInfo.interface_number(), 4);
   EXPECT_EQ(deviceInfo.bus_type(), hidapi::HidBusType::SPI);
@@ -35,7 +35,7 @@ TEST(DeviceInfoTest, CanMove) {
   EXPECT_EQ(newDeviceInfo.release_number(), 1);
   EXPECT_EQ(newDeviceInfo.manufacturer_string(), L"mock manufacturer");
   EXPECT_EQ(newDeviceInfo.product_string(), L"mock product");
-  EXPECT_EQ(newDeviceInfo.usage_page(), 2);
+  EXPECT_EQ(newDeviceInfo.usage_page(), hidapi::HIDUsagePage::SimulationControlsPage);
   EXPECT_EQ(newDeviceInfo.usage(), 3);
   EXPECT_EQ(newDeviceInfo.interface_number(), 4);
   EXPECT_EQ(newDeviceInfo.bus_type(), hidapi::HidBusType::SPI);
@@ -75,7 +75,7 @@ TEST(DeviceInfoTest, CanMove) {
   EXPECT_EQ(movedFrom.release_number(), 1);
   EXPECT_EQ(movedFrom.manufacturer_string().toString(), "mock manufacturer");
   EXPECT_EQ(movedFrom.product_string().toString(), "mock product");
-  EXPECT_EQ(movedFrom.usage_page(), 2);
+  EXPECT_EQ(movedFrom.usage_page(), hidapi::HIDUsagePage::SimulationControlsPage);
   EXPECT_EQ(movedFrom.usage(), 3);
   EXPECT_EQ(movedFrom.interface_number(), 4);
   EXPECT_EQ(movedFrom.bus_type(), hidapi::HidBusType::SPI);
@@ -103,6 +103,6 @@ TEST(DeviceInfoTest, CanPrintFormat) {
       "HIDDeviceInfo(path: /mock/path, deviceId: DeviceID(vid: 0x1234, pid: "
       "0x4321), serial_number: serial number, release_number: 1, "
       "manufacturer_string: mock manufacturer, product_string = mock product, "
-      "usage_page = 2, usage = 3, interface_number = 4, bus_type = SPI)"
+      "usage_page = SimulationControlsPage, usage = 3, interface_number = 4, bus_type = SPI)"
   );
 }

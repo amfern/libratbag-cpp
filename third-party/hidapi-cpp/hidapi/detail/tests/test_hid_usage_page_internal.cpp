@@ -54,10 +54,7 @@ TEST(HIDUsagePageToStringTest, CanReturnCorrectStringToEnum) {
   EXPECT_EQ(hid_user_page_to_string(HIDUsagePageInternal::SensorsPage), "SensorsPage");
   EXPECT_EQ(hid_user_page_to_string(HIDUsagePageInternal::MedicalInstrumentPage), "MedicalInstrumentPage");
   EXPECT_EQ(hid_user_page_to_string(HIDUsagePageInternal::BrailleDisplayPage), "BrailleDisplayPage");
-  EXPECT_EQ(
-      hid_user_page_to_string(HIDUsagePageInternal::LightingAndIlluminationPage),
-      "LightingAndIlluminationPage"
-  );
+  EXPECT_EQ(hid_user_page_to_string(HIDUsagePageInternal::LightingAndIlluminationPage), "LightingAndIlluminationPage");
   EXPECT_EQ(hid_user_page_to_string(HIDUsagePageInternal::MonitorPage), "MonitorPage");
   EXPECT_EQ(hid_user_page_to_string(HIDUsagePageInternal::MonitorEnumeratedPage), "MonitorEnumeratedPage");
   EXPECT_EQ(hid_user_page_to_string(HIDUsagePageInternal::VESAVirtualControlsPage), "VESAVirtualControlsPage");
