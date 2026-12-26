@@ -14,6 +14,16 @@ cc_library(
 )
 
 cc_library(
+    name = "hid_usage_page_internal",
+    hdrs = [
+        "hid_usage_page_internal.hpp",
+    ],
+    visibility = [
+        "//hidapi:__subpackages__",
+    ],
+)
+
+cc_library(
     name = "hid_report_internal",
     srcs = [
         "hid_report_internal.cpp",

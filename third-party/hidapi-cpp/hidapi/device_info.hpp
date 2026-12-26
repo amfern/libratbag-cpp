@@ -65,7 +65,7 @@ class HIDAPIString : public std::wstring_view {
 };
 using ReleaseNumber = uint16_t;
 
-// using UsagePage = uint16_t;
+using HIDUsagePage = hidapi::detail::HIDUsagePage;
 //
 // TODO: usage meaning is also an enum that changes based on the UsagePage enum
 using Usage = uint16_t;
@@ -107,7 +107,7 @@ class HIDDeviceInfo {
   HIDAPIString product_string() const;
   /** Usage Page for this Device/Interface
           (Windows/Mac/hidraw only) */
-  UsagePage usage_page() const;
+  HIDUsagePage usage_page() const;
   /** Usage for this Device/Interface
           (Windows/Mac/hidraw only) */
 

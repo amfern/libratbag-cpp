@@ -3,12 +3,14 @@
 #include <cassert>
 #include <format>
 #include <string_view>
+#include <utility>
+#include <algorithm> 
 
 namespace hidapi::detail {
 
 
 // https://usb.org/sites/default/files/hut1_7.pdf
-enum class HIDUsagePage : uint16_t {
+enum class HIDUsagePageInternal : uint16_t {
   Undefined = 0,
   GenericDesktopPage = 0x01,
   SimulationControlsPage = 0x02,
@@ -67,7 +69,7 @@ enum class HIDUsagePage : uint16_t {
 }; 
 
 
-// enum class HidBusTypeInternal : std::underlying_type_t<hid_bus_type> {
+// enum class HIDUsagePageInternal : std::underlying_type_t<hid_bus_type> {
 //   Unknown = HID_API_BUS_UNKNOWN,
 //   // USB bus
 //   //   Specifications:
@@ -92,156 +94,169 @@ enum class HIDUsagePage : uint16_t {
 // // all enum classes are acounted for and prevent future situation where new enum
 // // is added. in C++26 we would be able to use reflection to acheive same
 // // validation instead
-// inline constexpr HidBusTypeInternal c_hid_bus_type_to_HidBusType(hid_bus_type type) {
+// inline constexpr HIDUsagePageInternal c_hid_bus_type_to_HidBusType(hid_bus_type type) {
 //   switch (type) {
 //     case HID_API_BUS_UNKNOWN:
-//       return HidBusTypeInternal::Unknown;
+//       return HIDUsagePageInternal::Unknown;
 //     case HID_API_BUS_USB:
-//       return HidBusTypeInternal::USB;
+//       return HIDUsagePageInternal::USB;
 //     case HID_API_BUS_BLUETOOTH:
-//       return HidBusTypeInternal::Bluetooth;
+//       return HIDUsagePageInternal::Bluetooth;
 //     case HID_API_BUS_I2C:
-//       return HidBusTypeInternal::I2C;
+//       return HIDUsagePageInternal::I2C;
 //     case HID_API_BUS_SPI:
-//       return HidBusTypeInternal::SPI;
+//       return HIDUsagePageInternal::SPI;
 //   }
 
 //   assert(false && "shouldn't reach here, the hid_bus_type has changed");
 
-//   return HidBusTypeInternal::Unknown;
+//   return HIDUsagePageInternal::Unknown;
 // }
+
+constexpr bool is_hid_user_page_reserved_range(HIDUsagePageInternal usage_page) {
+  static std::pair<HIDUsagePageInternal, HIDUsagePageInternal> reserved_ranges[] = {
+    {HIDUsagePageInternal::Reserved1Start, HIDUsagePageInternal::Reserved1End},
+    {HIDUsagePageInternal::Reserved2Start, HIDUsagePageInternal::Reserved2End},
+    {HIDUsagePageInternal::Reserved3Start, HIDUsagePageInternal::Reserved3End},
+    {HIDUsagePageInternal::Reserved4Start, HIDUsagePageInternal::Reserved4End},
+    {HIDUsagePageInternal::Reserved5, HIDUsagePageInternal::Reserved5},
+    {HIDUsagePageInternal::Reserved6Start, HIDUsagePageInternal::Reserved6End},
+    {HIDUsagePageInternal::Reserved7, HIDUsagePageInternal::Reserved7},
+    {HIDUsagePageInternal::Reserved8Start, HIDUsagePageInternal::Reserved8End},
+    {HIDUsagePageInternal::Reserved9Start, HIDUsagePageInternal::Reserved9End},
+  };
+
+  return std::ranges::any_of(reserved_ranges, [usage_page](auto reserved_range) -> bool {
+    return usage_page >= reserved_range.first && usage_page <= reserved_range.second; 
+  });
+}
+
+constexpr bool is_hid_user_page_vendor_range(HIDUsagePageInternal usage_page) {
+  return usage_page >= HIDUsagePageInternal::VendorDefinedStart && usage_page <= HIDUsagePageInternal::VendorDefinedEnd;
+}
 
 // with c++26 we can use reflections instead of manual switch case
 // helper function to convery bus_type_to_string, a function that is hidden from
 // API user, but used internally during std::format
-inline constexpr std::string_view hid_page_to_string(HIDUsagePage usage_page) {
-  switch (bus_type) {
-      case HidBusTypeInternal::Undefined:
-        return std::string_view("Undefined")
-      case HidBusTypeInternal::GenericDesktopPage:
-        return std::string_view("GenericDesktopPage")
-      case HidBusTypeInternal::SimulationControlsPage:
-        return std::string_view("SimulationControlsPage")
-      case HidBusTypeInternal::VRControlsPage:
-        return std::string_view("VRControlsPage")
-      case HidBusTypeInternal::SportControlsPage:
-        return std::string_view("SportControlsPage")
-      case HidBusTypeInternal::GameControlsPage:
-        return std::string_view("GameControlsPage")
-      case HidBusTypeInternal::GenericDeviceControlsPage:
-        return std::string_view("GenericDeviceControlsPage")
-      case HidBusTypeInternal::KeyboardKeypadPage:
-        return std::string_view("KeyboardKeypadPage")
-      case HidBusTypeInternal::LEDPage:
-        return std::string_view("LEDPage")
-      case HidBusTypeInternal::ButtonPage:
-        return std::string_view("ButtonPage")
-      case HidBusTypeInternal::OrdinalPage:
-        return std::string_view("OrdinalPage")
-      case HidBusTypeInternal::TelephonyDevicePage:
-        return std::string_view("TelephonyDevicePage")
-      case HidBusTypeInternal::ConsumerPage:
-        return std::string_view("ConsumerPage")
-      case HidBusTypeInternal::DigitizersPage:
-        return std::string_view("DigitizersPage")
-      case HidBusTypeInternal::HapticsPage:
-        return std::string_view("HapticsPage")
-      case HidBusTypeInternal::PhysicalInputDevicePage:
-        return std::string_view("PhysicalInputDevicePage")
-      case HidBusTypeInternal::UnicodePage:
-        return std::string_view("UnicodePage")
-      case HidBusTypeInternal::SoCPage:
-        return std::string_view("SoCPage")
-      case HidBusTypeInternal::EyeAndHeadTrackersPage:
-        return std::string_view("EyeAndHeadTrackersPage")
-      case HidBusTypeInternal::Reserved:
-        return std::string_view("Reserved")
-      case HidBusTypeInternal::AuxiliaryDisplayPage:
-        return std::string_view("AuxiliaryDisplayPage")
-      case HidBusTypeInternal::Reserved1Start:
+inline constexpr std::string_view hid_user_page_to_string(HIDUsagePageInternal usage_page) {
+  switch (usage_page) {
+      case HIDUsagePageInternal::Undefined:
+        return std::string_view("Undefined");
+      case HIDUsagePageInternal::GenericDesktopPage:
+        return std::string_view("GenericDesktopPage");
+      case HIDUsagePageInternal::SimulationControlsPage:
+        return std::string_view("SimulationControlsPage");
+      case HIDUsagePageInternal::VRControlsPage:
+        return std::string_view("VRControlsPage");
+      case HIDUsagePageInternal::SportControlsPage:
+        return std::string_view("SportControlsPage");
+      case HIDUsagePageInternal::GameControlsPage:
+        return std::string_view("GameControlsPage");
+      case HIDUsagePageInternal::GenericDeviceControlsPage:
+        return std::string_view("GenericDeviceControlsPage");
+      case HIDUsagePageInternal::KeyboardKeypadPage:
+        return std::string_view("KeyboardKeypadPage");
+      case HIDUsagePageInternal::LEDPage:
+        return std::string_view("LEDPage");
+      case HIDUsagePageInternal::ButtonPage:
+        return std::string_view("ButtonPage");
+      case HIDUsagePageInternal::OrdinalPage:
+        return std::string_view("OrdinalPage");
+      case HIDUsagePageInternal::TelephonyDevicePage:
+        return std::string_view("TelephonyDevicePage");
+      case HIDUsagePageInternal::ConsumerPage:
+        return std::string_view("ConsumerPage");
+      case HIDUsagePageInternal::DigitizersPage:
+        return std::string_view("DigitizersPage");
+      case HIDUsagePageInternal::HapticsPage:
+        return std::string_view("HapticsPage");
+      case HIDUsagePageInternal::PhysicalInputDevicePage:
+        return std::string_view("PhysicalInputDevicePage");
+      case HIDUsagePageInternal::UnicodePage:
+        return std::string_view("UnicodePage");
+      case HIDUsagePageInternal::SoCPage:
+        return std::string_view("SoCPage");
+      case HIDUsagePageInternal::EyeAndHeadTrackersPage:
+        return std::string_view("EyeAndHeadTrackersPage");
+      case HIDUsagePageInternal::Reserved:
+        return std::string_view("Reserved");
+      case HIDUsagePageInternal::AuxiliaryDisplayPage:
+        return std::string_view("AuxiliaryDisplayPage");
+      case HIDUsagePageInternal::Reserved1Start:
         break;
-      case HidBusTypeInternal::Reserved1End:
+      case HIDUsagePageInternal::Reserved1End:
         break;
-      case HidBusTypeInternal::SensorsPage:
-        return std::string_view("SensorsPage");
-      case HidBusTypeInternal::Reserved2Start:
+      case HIDUsagePageInternal::SensorsPage:
+        return std::string_view("SensorsPage");;
+      case HIDUsagePageInternal::Reserved2Start:
         break;
-      case HidBusTypeInternal::Reserved2End:
+      case HIDUsagePageInternal::Reserved2End:
         break;
-      case HidBusTypeInternal::MedicalInstrumentPage:
-        return std::string_view("MedicalInstrumentPage");
-      case HidBusTypeInternal::BrailleDisplayPage:
-        return std::string_view("BrailleDisplayPage");
-      case HidBusTypeInternal::Reserved3Start:
+      case HIDUsagePageInternal::MedicalInstrumentPage:
+        return std::string_view("MedicalInstrumentPage");;
+      case HIDUsagePageInternal::BrailleDisplayPage:
+        return std::string_view("BrailleDisplayPage");;
+      case HIDUsagePageInternal::Reserved3Start:
         break;
-      case HidBusTypeInternal::Reserved3End:
+      case HIDUsagePageInternal::Reserved3End:
         break;
-      case HidBusTypeInternal::LightingAndIlluminationPage:
-        return std::string_view("LightingAndIlluminationPage");
-      case HidBusTypeInternal::Reserved4Start:
+      case HIDUsagePageInternal::LightingAndIlluminationPage:
+        return std::string_view("LightingAndIlluminationPage");;
+      case HIDUsagePageInternal::Reserved4Start:
         break;
-      case HidBusTypeInternal::Reserved4End:
+      case HIDUsagePageInternal::Reserved4End:
         break;
-      case HidBusTypeInternal::MonitorPage:
-        return std::string_view("MonitorPage");
-      case HidBusTypeInternal::MonitorEnumeratedPage:
-        return std::string_view("MonitorEnumeratedPage");
-      case HidBusTypeInternal::VESAVirtualControlsPage:
-        return std::string_view("VESAVirtualControlsPage");
-      case HidBusTypeInternal::Reserved5:
+      case HIDUsagePageInternal::MonitorPage:
+        return std::string_view("MonitorPage");;
+      case HIDUsagePageInternal::MonitorEnumeratedPage:
+        return std::string_view("MonitorEnumeratedPage");;
+      case HIDUsagePageInternal::VESAVirtualControlsPage:
+        return std::string_view("VESAVirtualControlsPage");;
+      case HIDUsagePageInternal::Reserved5:
         break;
-      case HidBusTypeInternal::PowerPage:
-        return std::string_view("PowerPage");
-      case HidBusTypeInternal::BatterySystemPage:
-        return std::string_view("BatterySystemPage");
-      case HidBusTypeInternal::Reserved6Start:
+      case HIDUsagePageInternal::PowerPage:
+        return std::string_view("PowerPage");;
+      case HIDUsagePageInternal::BatterySystemPage:
+        return std::string_view("BatterySystemPage");;
+      case HIDUsagePageInternal::Reserved6Start:
         break;
-      case HidBusTypeInternal::Reserved6End:
+      case HIDUsagePageInternal::Reserved6End:
         break;
-      case HidBusTypeInternal::BarcodeScannerPage:
-        return std::string_view("BarcodeScannerPage");
-      case HidBusTypeInternal::ScalesPage:
-        return std::string_view("ScalesPage");
-      case HidBusTypeInternal::MagneticStripeReaderPage:
-        return std::string_view("MagneticStripeReaderPage");
-      case HidBusTypeInternal::Reserved7:
+      case HIDUsagePageInternal::BarcodeScannerPage:
+        return std::string_view("BarcodeScannerPage");;
+      case HIDUsagePageInternal::ScalesPage:
+        return std::string_view("ScalesPage");;
+      case HIDUsagePageInternal::MagneticStripeReaderPage:
+        return std::string_view("MagneticStripeReaderPage");;
+      case HIDUsagePageInternal::Reserved7:
         break;
-      case HidBusTypeInternal::CameraControlPage:
-        return std::string_view("CameraControlPage");
-      case HidBusTypeInternal::ArcadePage:
-        return std::string_view("ArcadePage");
-      case HidBusTypeInternal::GamingDevicePage:
-        return std::string_view("GamingDevicePage");
-      case HidBusTypeInternal::Reserved8Start:
+      case HIDUsagePageInternal::CameraControlPage:
+        return std::string_view("CameraControlPage");;
+      case HIDUsagePageInternal::ArcadePage:
+        return std::string_view("ArcadePage");;
+      case HIDUsagePageInternal::GamingDevicePage:
+        return std::string_view("GamingDevicePage");;
+      case HIDUsagePageInternal::Reserved8Start:
         break;
-      case HidBusTypeInternal::Reserved8End:
+      case HIDUsagePageInternal::Reserved8End:
         break;
-      case HidBusTypeInternal::FIDOAlliancePage:
-        return std::string_view("FIDOAlliancePage");
-      case HidBusTypeInternal::Reserved9Start:
+      case HIDUsagePageInternal::FIDOAlliancePage:
+        return std::string_view("FIDOAlliancePage");;
+      case HIDUsagePageInternal::Reserved9Start:
         break;
-      case HidBusTypeInternal::Reserved9End:
+      case HIDUsagePageInternal::Reserved9End:
         break;
-      case HidBusTypeInternal::VendorDefinedStart:
+      case HIDUsagePageInternal::VendorDefinedStart:
         break;
-      case HidBusTypeInternal::VendorDefinedEnd:
+      case HIDUsagePageInternal::VendorDefinedEnd:
         break;
   }
 
-  if (HidBusTypeInternal::Reserved1Start > bus_type > HidBusTypeInternal::Reserved1End ||
-    HidBusTypeInternal::Reserved2Start > bus_type > HidBusTypeInternal::Reserved2End ||
-    HidBusTypeInternal::Reserved3Start > bus_type > HidBusTypeInternal::Reserved3End ||
-    HidBusTypeInternal::Reserved4Start > bus_type > HidBusTypeInternal::Reserved4End ||
-    bus_type == HidBusTypeInternal::Reserved5 ||
-    HidBusTypeInternal::Reserved6Start > bus_type > HidBusTypeInternal::Reserved6End ||
-    bus_type == HidBusTypeInternal::Reserved7 ||
-    HidBusTypeInternal::Reserved8Start > bus_type > HidBusTypeInternal::Reserved8End ||
-    HidBusTypeInternal::Reserved9Start > bus_type > HidBusTypeInternal::Reserved9End ||
-     ) {
+  if (is_hid_user_page_reserved_range(usage_page)) {
     return std::string_view("Reserved");
   }
 
-  if (HidBusTypeInternal::VendorDefinedStart > bus_type > HidBusTypeInternal::VendorDefinedEnd) {
+  if (is_hid_user_page_vendor_range(usage_page)) {
     return std::string_view("VendorDefined");
   }
 
@@ -253,11 +268,11 @@ inline constexpr std::string_view hid_page_to_string(HIDUsagePage usage_page) {
 namespace std {
 
 template <>
-struct formatter<hidapi::detail::HidBusTypeInternal> : formatter<string_view> {
+struct formatter<hidapi::detail::HIDUsagePageInternal> : formatter<string_view> {
   template <class FormatContext>
   typename FormatContext::iterator
-  format(hidapi::detail::HidBusTypeInternal const& bus_type, FormatContext& ctx) const {
-    auto name = hidapi::detail::bus_type_to_string(bus_type);
+  format(hidapi::detail::HIDUsagePageInternal const& bus_type, FormatContext& ctx) const {
+    auto name = hidapi::detail::hid_user_page_to_string(bus_type);
     return format_to(ctx.out(), "{}", name);
   }
 };
