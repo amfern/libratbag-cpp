@@ -32,7 +32,7 @@ TEST(DeviceInfoTest, CanEnumarateSpecificDevice) {
   EXPECT_EQ(deviceInfo.release_number(), 1);
   EXPECT_EQ(deviceInfo.manufacturer_string().toString(), "mock manufacturer");
   EXPECT_EQ(deviceInfo.product_string().toString(), "mock product");
-  EXPECT_EQ(deviceInfo.usage_page(), 2);
+  EXPECT_EQ(deviceInfo.usage_page(), hidapi::HIDUsagePage::SimulationControlsPage);
   EXPECT_EQ(deviceInfo.usage(), 3);
   EXPECT_EQ(deviceInfo.interface_number(), 4);
   EXPECT_EQ(deviceInfo.bus_type(), hidapi::HidBusType::SPI);

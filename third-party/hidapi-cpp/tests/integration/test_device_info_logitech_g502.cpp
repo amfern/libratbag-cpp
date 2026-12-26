@@ -38,7 +38,7 @@ TEST(DeviceTestSuit, OpenDevice) {
   // Single USB can identify as multiple hid devices
   ASSERT_EQ(deviceInfos.size(), 6);
 
-  std::array<hidapi::UsagePage, 6> usagePages{0x01, 0x01, 0x0c, 0x01, 0xff00, 0xff00};
+  std::array<hidapi::HIDUsagePage, 6> usagePages{hidapi::HIDUsagePage::GenericDesktopPage, hidapi::HIDUsagePage::GenericDesktopPage, hidapi::HIDUsagePage::ConsumerPage, hidapi::HIDUsagePage::GenericDesktopPage, hidapi::HIDUsagePage::VendorDefinedStart, hidapi::HIDUsagePage::VendorDefinedStart};
   std::array<hidapi::Usage, 6> usages{0x02, 0x06, 0x01, 0x80, 0x01, 0x02};
 
   // C++23 structured binding with zip view
@@ -63,7 +63,7 @@ TEST(DeviceTestSuit, OpenDevice) {
     std::string regex_fmt = std::format(
         "HIDDeviceInfo\\(path: /dev/hidraw\\d+, deviceId: DeviceID\\(vid: 0x046d, pid: 0xc332\\), serial_number: "
         "0E\\d{{10}}, release_number: 0x\\d+, manufacturer_string: Logitech, product_string = Gaming Mouse G502, "
-        "usage_page = {:#04x}, usage = {:#04x}, interface_number = \\d, bus_type = USB\\)",
+        "usage_page = {}, usage = {:#04x}, interface_number = \\d, bus_type = USB\\)",
         usagePage,
         usage
     );

@@ -155,7 +155,7 @@ struct formatter<hidapi::HIDDeviceInfo> : formatter<string_view> {
         "HIDDeviceInfo(path: {}, deviceId: {}, serial_number: {}, "
         "release_number: {:#05x}, "
         "manufacturer_string: {}, product_string = {}, usage_page "
-        "= {:#04x}, usage = {:#04x}, interface_number = {}, bus_type = {})",
+        "= {}, usage = {:#04x}, interface_number = {}, bus_type = {})",
         info.path(),
         info.device_id(),
         info.serial_number(),
