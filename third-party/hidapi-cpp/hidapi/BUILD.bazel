@@ -30,6 +30,7 @@ cc_library(
     ],
     deps = [
         "//hidapi/detail:hid_bus_type_internal",
+        "//hidapi/detail:hid_usage_page_internal",
         "@hidapi//:headers",
     ],
 )

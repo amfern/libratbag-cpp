@@ -1,7 +1,9 @@
 #pragma once
 
 #include "hidapi/detail/hid_bus_type_internal.hpp"
+#include "hidapi/detail/hid_usage_page_internal.hpp"
 
+#include <cstdint>
 #include <string_view>
 #include <vector>
 
@@ -63,7 +65,10 @@ class HIDAPIString : public std::wstring_view {
   friend std::ostream& operator<<(std::ostream& os, HIDAPIString const& s);
 };
 using ReleaseNumber = uint16_t;
-using UsagePage = uint16_t;
+
+using HIDUsagePage = hidapi::detail::HIDUsagePageInternal;
+
+// TODO: usage meaning is also an enum that changes based on the UsagePage enum
 using Usage = uint16_t;
 using InterfaceNumber = int32_t;
 using HIDDeviceInfoList = std::vector<HIDDeviceInfo>;
@@ -103,7 +108,7 @@ class HIDDeviceInfo {
   HIDAPIString product_string() const;
   /** Usage Page for this Device/Interface
           (Windows/Mac/hidraw only) */
-  UsagePage usage_page() const;
+  HIDUsagePage usage_page() const;
   /** Usage for this Device/Interface
           (Windows/Mac/hidraw only) */
 

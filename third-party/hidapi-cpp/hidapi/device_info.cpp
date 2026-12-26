@@ -146,9 +146,9 @@ HIDAPIString HIDDeviceInfo::product_string() const {
   return product_string_;
 }
 
-UsagePage HIDDeviceInfo::usage_page() const {
+HIDUsagePage HIDDeviceInfo::usage_page() const {
   assert("called on moved-from object" && isValid());
-  return device_info_->usage_page;
+  return HIDUsagePage{device_info_->usage_page};
 }
 
 Usage HIDDeviceInfo::usage() const {

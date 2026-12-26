@@ -12,6 +12,17 @@ cc_test(
 )
 
 cc_test(
+    name = "usage_page_to_string",
+    srcs = [
+        "test_hid_usage_page_internal.cpp",
+    ],
+    deps = [
+        "//hidapi/detail:hid_usage_page_internal",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
     name = "hid_report_internal",
     srcs = [
         "test_hid_report_internal.cpp",
