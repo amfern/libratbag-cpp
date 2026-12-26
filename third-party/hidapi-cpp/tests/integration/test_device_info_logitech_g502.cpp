@@ -20,14 +20,13 @@ static constexpr hidapi::ProductID G502_PID = 0xc332;
 // call the underlying API and compare the two...will work on all PC's
 TEST(DeviceTestSuit, OpenDevice) {
   // TODO(ask): how do catch error and return the std::vector out of the catch block?
-  //            Because in this code, the std::vector is created, and then a new std::vector returned rom enumerate_hid_devices is copied over.
-  //            will the copy constructor be called, Or there will be a copy elission?
-  //            If copy elission happens, then i guess it documented in the language somewhere?
+  //            Because in this code, the std::vector is created, and then a new std::vector returned rom
+  //            enumerate_hid_devices is copied over. will the copy constructor be called, Or there will be a copy
+  //            elission? If copy elission happens, then i guess it documented in the language somewhere?
   hidapi::HIDDeviceInfoList deviceInfos;
   try {
     deviceInfos = HIDDeviceInfo::enumerate_hid_devices({G502_VID, G502_PID});
-  } catch(std::runtime_error e) {
-
+  } catch (std::runtime_error e) {
   }
 
   if (deviceInfos.empty()) {
@@ -38,7 +37,15 @@ TEST(DeviceTestSuit, OpenDevice) {
   // Single USB can identify as multiple hid devices
   ASSERT_EQ(deviceInfos.size(), 6);
 
-  std::array<hidapi::HIDUsagePage, 6> usagePages{hidapi::HIDUsagePage::GenericDesktopPage, hidapi::HIDUsagePage::GenericDesktopPage, hidapi::HIDUsagePage::ConsumerPage, hidapi::HIDUsagePage::GenericDesktopPage, hidapi::HIDUsagePage::VendorDefinedStart, hidapi::HIDUsagePage::VendorDefinedStart};
+  std::array<hidapi::HIDUsagePage, 6> usagePages{
+      hidapi::HIDUsagePage::GenericDesktopPage,
+      hidapi::HIDUsagePage::GenericDesktopPage,
+      hidapi::HIDUsagePage::ConsumerPage,
+      hidapi::HIDUsagePage::GenericDesktopPage,
+      hidapi::HIDUsagePage::VendorDefinedStart,
+      hidapi::HIDUsagePage::VendorDefinedStart
+  };
+  // TODO:  device usage enum changes based on the usagePages
   std::array<hidapi::Usage, 6> usages{0x02, 0x06, 0x01, 0x80, 0x01, 0x02};
 
   // C++23 structured binding with zip view
