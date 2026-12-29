@@ -12,6 +12,7 @@ non_module_deps = use_extension("//:extension.bzl", "non_module_deps")
 use_repo(
     non_module_deps,
     "hidapi",
+    "argparse",
 )
 
 include("//:toolchain.MODULE.bazel")

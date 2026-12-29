@@ -36,3 +36,27 @@ cc_test(
         "@hidapi",
     ],
 )
+
+cc_test(
+    name = "test_device_logitech_g502",
+    srcs = ["test_device_logitech_g502.cpp"],
+    cxxopts = [
+        # wstring_convert<std::codecvt_utf8<wchar_t>>' is deprecated
+        "-Wno-deprecated-declarations",
+    ],
+    tags = [
+        "external",  # hardware state isn't a Bazel input, so never cache the result
+    ],
+    target_compatible_with = [
+        "@platforms//os:linux",
+    ],
+    deps = [
+        "//hidapi:device_info",
+        "//hidapi:device",
+        "@googletest//:gtest_main",
+        "@hidapi",
+    ],
+)
+
+
+
