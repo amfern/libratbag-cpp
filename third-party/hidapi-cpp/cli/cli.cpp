@@ -112,19 +112,19 @@ void send_to_buffer_to_hid_device(hidapi::DeviceID device_id, std::optional<hida
 
   auto device_info = [device_id, path]() -> hidapi::HIDDeviceInfo {
       auto devices_infos = HIDDeviceInfo::enumerate_hid_devices(device_id);
-      if (path.has_value()) {
-        auto device_info = std::ranges::find(devices_infos, path, &hidapi::HIDDeviceInfo::path);
-
-        // Search the entire range directly
-        if (device_info == devices_infos.end()) {
-            // std::string_view aaa{path.value()};
-          throw std::invalid_argument(std::format("Device with path: {} not found", path.value()));
-        }
-
-        return std::move(*device_info);
+      if (!path.has_value()) {
+          // return the first occurance of the device_info
+          return std::move(devices_infos.front());
       }
 
-      return std::move(devices_infos.front());
+      auto device_info = std::ranges::find(devices_infos, path, &hidapi::HIDDeviceInfo::path);
+
+      // Search the entire range directly
+      if (device_info == devices_infos.end()) {
+        throw std::invalid_argument(std::format("Device with path: {} not found", path.value()));
+      }
+
+      return std::move(*device_info);
   }();
 
   std::println("will send to {}, {}", device_id, device_info.path());
