@@ -22,13 +22,6 @@ using hidapi::HIDDeviceInfo;
 // };
 
 
-void list_all_hid_devices() {
-  auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
-  for (auto& info : deviceInfos) {
-    std::println("{}.", info);
-  }
-}
-
 namespace hidapi::cli {
   using argparse::ArgumentParser;
 
@@ -98,19 +91,19 @@ namespace hidapi::cli {
 
 }  // namespace hidapi::cli
 
+
+
+void list_all_hid_devices() {
+  auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
+  for (auto& info : deviceInfos) {
+    std::println("{}.", info);
+  }
+}
+
 int main(int argc, char *argv[]) {
-  auto list = []() {
-    auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
-    std::println("List of HID devices");
-
-    for (auto& info : deviceInfos) {
-      std::println("Available: {}.", info);
-    }
-  };
-
   auto send = [](hidapi::DeviceID id, hidapi::HIDBuffer bytes) { };
 
-  hidapi::cli::CLI cli(list, send);
+  hidapi::cli::CLI cli(list_all_hid_devices, send);
 
   try {
     cli.parse_args(argc, argv);
