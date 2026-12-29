@@ -9,9 +9,6 @@ namespace hidapi::cli {
 
   class Commands {
   public:
-    // Commands(std::ostream& oss, std::ostream& ess)
-    //     : oss_(oss),
-    //       ess_(ess) {}
 
   static void list_all_hid_devices(std::ostream& oss = std::cout) {
       auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
@@ -48,10 +45,6 @@ namespace hidapi::cli {
 
     auto device = hidapi::HIDDevice::open(std::move(device_info));
   }
-
-// private:
-//     std::ostream & oss_;
-//     std::ostream & ess_;
 };
 
 }  // namespace hidapi::cli
