@@ -1,13 +1,9 @@
-#include "hidapi/device_info.hpp"
-#include "hidapi/hid_report.hpp"
 #include "hidapi/hidapi.hpp"
+#include "cli/commands.hpp"
 
 #include <algorithm>
-#include <cstddef>
 #include <iostream>
 #include <optional>
-#include <stdexcept>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -15,21 +11,12 @@
 
 using hidapi::HIDDeviceInfo;
 
-// enum class InputArgPos : std::size_t {
-//   Exec = 0,
-//   Command = 1,
-//   VID = 2,
-//   PID = 3,
-//   BUFF = 4,
-// };
-
-
 namespace hidapi::cli {
   using argparse::ArgumentParser;
 
   template <typename ListCallback, typename SendCallback>
-  requires std::invocable<ListCallback> &&
-      std::invocable<SendCallback, hidapi::DeviceID, std::optional<hidapi::HIDPath>, hidapi::HIDBuffer>
+  requires std::invocable<ListCallback, std::ostream&> &&
+      std::invocable<SendCallback, hidapi::DeviceID, std::optional<hidapi::HIDPath>, hidapi::HIDBuffer, std::ostream&>
   class CLI {
    public:
     CLI(ListCallback list_callback, SendCallback send_callback)
@@ -58,11 +45,11 @@ namespace hidapi::cli {
       program_.add_subparser(send_command_);
     }
 
-   void parse_args(int argc, char *argv[]) {
+   void parse_and_exec(int argc, char *argv[]) {
       program_.parse_args(argc, argv);
 
       if (program_.is_subcommand_used(list_command_)) {
-        list_callback_();
+        list_callback_(std::cout);
       } else if (program_.is_subcommand_used(send_command_)) {
         auto vid = send_command_.get<hidapi::VendorID>("--vid");
         auto pid = send_command_.get<hidapi::ProductID>("--pid");
@@ -77,7 +64,7 @@ namespace hidapi::cli {
         // TODO(ask): can cast std::vector<std::uint8_t> to std::vector<std::byte>, without copying?
         //            they are both same size. so it should work? what cast should i use?
 
-        send_callback_(device_id, path, buf);
+        send_callback_(device_id, path, buf, std::cout);
       }
     }
 
@@ -89,51 +76,16 @@ namespace hidapi::cli {
     ArgumentParser program_;
     ArgumentParser list_command_;
     ArgumentParser send_command_;
-    
   };
 
 }  // namespace hidapi::cli
 
-
-void list_all_hid_devices() {
-  auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
-  for (auto& info : deviceInfos) {
-    std::println("{}.", info);
-  }
-
-  // TODO: The same hid devices can have multiple usage_page, but the device is always the same
-  // perhaps we can group all of the usage page under the same device to avoid confusing, cus now the api is awkward
-  // perhaps create another top level entity DeviceInfoGroup(that points to list of all of the deviceInfo while exposting the common portions like path and vid,pid, serial)
-}
-
-void send_to_buffer_to_hid_device(hidapi::DeviceID device_id, std::optional<hidapi::HIDPath> path, hidapi::HIDBuffer buf) {
-  auto device_info = [device_id, path]() -> hidapi::HIDDeviceInfo {
-      auto devices_infos = HIDDeviceInfo::enumerate_hid_devices(device_id);
-      if (!path.has_value()) {
-          // return the first occurance of the device_info
-          return std::move(devices_infos.front());
-      }
-
-      auto device_info = std::ranges::find(devices_infos, path, &hidapi::HIDDeviceInfo::path);
-
-      // Search the entire range directly
-      if (device_info == devices_infos.end()) {
-        throw std::invalid_argument(std::format("Device with path: {} not found", path.value()));
-      }
-
-      return std::move(*device_info);
-  }();
-
-  std::println("will send to {}, {}", device_id, device_info.path());
-
-  auto device = hidapi::HIDDevice::open(std::move(device_info));
-}
-
 int main(int argc, char *argv[]) {
-  hidapi::cli::CLI cli(list_all_hid_devices, send_to_buffer_to_hid_device);
+  using hidapi::cli::Commands;
+  hidapi::cli::CLI cli(Commands::list_all_hid_devices, Commands::send_buffer_to_hid_device);
 
   try {
-    cli.parse_args(argc, argv);
+    cli.parse_and_exec(argc, argv);
   } catch (std::exception const& err) {
     std::println(stderr, "Error: {}", err.what());
     cli.print_help();
