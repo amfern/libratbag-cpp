@@ -106,10 +106,7 @@ void list_all_hid_devices() {
   // perhaps create another top level entity DeviceInfoGroup(that points to list of all of the deviceInfo while exposting the common portions like path and vid,pid, serial)
 }
 
-// TODO: perhaps we should use path here instead of deviceID
 void send_to_buffer_to_hid_device(hidapi::DeviceID device_id, std::optional<hidapi::HIDPath> path, hidapi::HIDBuffer buf) {
-  // TODO: we should allow to use path, deviceId + serial_number to open the device
-
   auto device_info = [device_id, path]() -> hidapi::HIDDeviceInfo {
       auto devices_infos = HIDDeviceInfo::enumerate_hid_devices(device_id);
       if (!path.has_value()) {
