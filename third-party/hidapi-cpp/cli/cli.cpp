@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <iostream>
+#include <optional>
+#include <stdexcept>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -27,7 +29,7 @@ namespace hidapi::cli {
 
   template <typename ListCallback, typename SendCallback>
   requires std::invocable<ListCallback> &&
-      std::invocable<SendCallback, hidapi::DeviceID, hidapi::HIDBuffer>
+      std::invocable<SendCallback, hidapi::DeviceID, std::optional<hidapi::HIDPath>, hidapi::HIDBuffer>
   class CLI {
    public:
     CLI(ListCallback list_callback, SendCallback send_callback)
@@ -46,6 +48,7 @@ namespace hidapi::cli {
       send_command_.add_description("Send command to hid device");
       send_command_.add_argument("-v", "--vid").required().scan<'i', hidapi::VendorID>().help("vid to probe");
       send_command_.add_argument("-p", "--pid").required().scan<'i', hidapi::ProductID>().help("pid to probe");
+      send_command_.add_argument("-d", "--path").help("filter out device by the path ");
       send_command_.add_argument("buff")
           .nargs(argparse::nargs_pattern::at_least_one)
           .scan<'i', std::uint8_t>()
@@ -61,10 +64,10 @@ namespace hidapi::cli {
       if (program_.is_subcommand_used(list_command_)) {
         list_callback_();
       } else if (program_.is_subcommand_used(send_command_)) {
-        auto vid = send_command_.get<hidapi::VendorID>("vid");
-        auto pid = send_command_.get<hidapi::ProductID>("pid");
+        auto vid = send_command_.get<hidapi::VendorID>("--vid");
+        auto pid = send_command_.get<hidapi::ProductID>("--pid");
+        auto path = send_command_.present<std::string>("--path");
         hidapi::DeviceID device_id(vid, pid);
-        // hidapi::HIDBuffer
         auto buf = send_command_.get<std::vector<std::uint8_t>>("buff") |
                    std::views::transform([](std::uint8_t b) { return static_cast<std::byte>(b); }) |
                    std::ranges::to<hidapi::HIDBuffer>();  // TODO(ask): i really don't like that to cast to hidbuffer,
@@ -74,7 +77,7 @@ namespace hidapi::cli {
         // TODO(ask): can cast std::vector<std::uint8_t> to std::vector<std::byte>, without copying?
         //            they are both same size. so it should work? what cast should i use?
 
-        send_callback_(device_id, buf);
+        send_callback_(device_id, path, buf);
       }
     }
 
@@ -92,18 +95,45 @@ namespace hidapi::cli {
 }  // namespace hidapi::cli
 
 
-
 void list_all_hid_devices() {
   auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
   for (auto& info : deviceInfos) {
     std::println("{}.", info);
   }
+
+  // TODO: The same hid devices can have multiple usage_page, but the device is always the same
+  // perhaps we can group all of the usage page under the same device to avoid confusing, cus now the api is awkward
+  // perhaps create another top level entity DeviceInfoGroup(that points to list of all of the deviceInfo while exposting the common portions like path and vid,pid, serial)
+}
+
+// TODO: perhaps we should use path here instead of deviceID
+void send_to_buffer_to_hid_device(hidapi::DeviceID device_id, std::optional<hidapi::HIDPath> path, hidapi::HIDBuffer buf) {
+  // TODO: we should allow to use path, deviceId + serial_number to open the device
+
+  auto device_info = [device_id, path]() -> hidapi::HIDDeviceInfo {
+      auto devices_infos = HIDDeviceInfo::enumerate_hid_devices(device_id);
+      if (path.has_value()) {
+        auto device_info = std::ranges::find(devices_infos, path, &hidapi::HIDDeviceInfo::path);
+
+        // Search the entire range directly
+        if (device_info == devices_infos.end()) {
+            // std::string_view aaa{path.value()};
+          throw std::invalid_argument(std::format("Device with path: {} not found", path.value()));
+        }
+
+        return std::move(*device_info);
+      }
+
+      return std::move(devices_infos.front());
+  }();
+
+  std::println("will send to {}, {}", device_id, device_info.path());
+
+  auto device = hidapi::HIDDevice::open(std::move(device_info));
 }
 
 int main(int argc, char *argv[]) {
-  auto send = [](hidapi::DeviceID id, hidapi::HIDBuffer bytes) { };
-
-  hidapi::cli::CLI cli(list_all_hid_devices, send);
+  hidapi::cli::CLI cli(list_all_hid_devices, send_to_buffer_to_hid_device);
 
   try {
     cli.parse_args(argc, argv);
