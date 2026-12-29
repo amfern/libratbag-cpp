@@ -29,83 +29,96 @@ void list_all_hid_devices() {
   }
 }
 
+namespace hidapi::cli {
+  using argparse::ArgumentParser;
+
+  template <typename ListCallback, typename SendCallback>
+  requires std::invocable<ListCallback> &&
+      std::invocable<SendCallback, hidapi::DeviceID, hidapi::HIDBuffer>
+  class CLI {
+   public:
+    CLI(ListCallback list_callback, SendCallback send_callback)
+        : list_callback_(list_callback),
+          send_callback_(send_callback),
+          program_("hid"),
+          list_command_("list"),
+          send_command_("send") {
+
+      // TODO(ask): i am calling those function, but what if they allocate memoery with new? that would be bad.
+      //            Do i need to read the documentation to check if a new memoery is allocated?
+      //            I which there where some kind of mechanisem in C++ to let me know an new will be called by this
+      //            function
+      list_command_.add_description("List all HID devices");
+
+      send_command_.add_description("Send command to hid device");
+      send_command_.add_argument("-v", "--vid").required().scan<'i', hidapi::VendorID>().help("vid to probe");
+      send_command_.add_argument("-p", "--pid").required().scan<'i', hidapi::ProductID>().help("pid to probe");
+      send_command_.add_argument("buff")
+          .nargs(argparse::nargs_pattern::at_least_one)
+          .scan<'i', std::uint8_t>()
+          .help("bytes to be sent");
+
+      program_.add_subparser(list_command_);
+      program_.add_subparser(send_command_);
+    }
+
+   void parse_args(int argc, char *argv[]) {
+      program_.parse_args(argc, argv);
+
+      if (program_.is_subcommand_used(list_command_)) {
+        list_callback_();
+      } else if (program_.is_subcommand_used(send_command_)) {
+        auto vid = send_command_.get<hidapi::VendorID>("vid");
+        auto pid = send_command_.get<hidapi::ProductID>("pid");
+        hidapi::DeviceID device_id(vid, pid);
+        // hidapi::HIDBuffer
+        auto buf = send_command_.get<std::vector<std::uint8_t>>("buff") |
+                   std::views::transform([](std::uint8_t b) { return static_cast<std::byte>(b); }) |
+                   std::ranges::to<hidapi::HIDBuffer>();  // TODO(ask): i really don't like that to cast to hidbuffer,
+                                                          // which is std::vector<std::byte>, i have to copy all
+                                                          // elements to new std::vector
+
+        // TODO(ask): can cast std::vector<std::uint8_t> to std::vector<std::byte>, without copying?
+        //            they are both same size. so it should work? what cast should i use?
+
+        send_callback_(device_id, buf);
+      }
+    }
+
+    void print_help() { std::println(stderr, "{}", program_); }
+
+  private:
+    ListCallback list_callback_;
+    SendCallback send_callback_;
+    ArgumentParser program_;
+    ArgumentParser list_command_;
+    ArgumentParser send_command_;
+    
+  };
+
+}  // namespace hidapi::cli
+
 int main(int argc, char *argv[]) {
-  argparse::ArgumentParser program("hid");
+  auto list = []() {
+    auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
+    std::println("List of HID devices");
 
-  argparse::ArgumentParser list_command("list");
-  list_command.add_description("List all HID devices");
+    for (auto& info : deviceInfos) {
+      std::println("Available: {}.", info);
+    }
+  };
 
-  argparse::ArgumentParser send_command("send");
-  send_command.add_description("Send command to hid device");
-  send_command.add_argument("-v", "--vid")
-    .required()
-    .scan<'i', hidapi::VendorID>()
-    .help("vid to probe");
-  send_command.add_argument("-p", "--pid")
-    .required()
-    .scan<'i', hidapi::ProductID>()
-    .help("pid to probe");
-  send_command.add_argument("buff")
-    .nargs(argparse::nargs_pattern::at_least_one)
-    .scan<'i', std::uint8_t>()
-    .help("bytes to be sent");
+  auto send = [](hidapi::DeviceID id, hidapi::HIDBuffer bytes) { };
 
-  program.add_subparser(list_command);
-  program.add_subparser(send_command);
+  hidapi::cli::CLI cli(list, send);
 
   try {
-    program.parse_args(argc, argv);
-  } catch (const std::exception& err) {
+    cli.parse_args(argc, argv);
+  } catch (std::exception const& err) {
     std::println(stderr, "Error: {}", err.what());
-    std::println(stderr, "{}", program);
+    cli.print_help();
     return 1;
-  }
-
-  if (program.is_subcommand_used(list_command)) {
-    list_all_hid_devices();
-  } else if (program.is_subcommand_used(send_command)) {
-    auto vid = send_command.get<hidapi::VendorID>("vid");
-    auto pid = send_command.get<hidapi::ProductID>("pid");
-    //hidapi::HIDBuffer
-    auto buf = send_command.get<std::vector<std::uint8_t>>("buff")
-      | std::views::transform([](std::uint8_t b) { return static_cast<std::byte>(b); })
-      | std::ranges::to<hidapi::HIDBuffer>(); // TODO(ask): i really don't like that to cast to hidbuffer, which is std::vector<std::byte>, i have to copy all elements to new std::vector
-
-    // TODO(ask): can cast std::vector<std::uint8_t> to std::vector<std::byte>, without copying?
-    //            they are both same size. so it should work? what cast should i use?
-    
-    std::println("send was used {:#x} {:#x}: {}", vid, pid, buf);
-
-  } else {
-    std::cerr << program;
   }
 
   return 0;
 }
-
-
-// int main(int argc, char *argv[]) {
-//   if (argc < 1) {
-//     // print_usage();
-//     exit(1);
-//   }
-
-//   std::vector<std::string_view> args(argv, argv + argc);
-
-//   // std::string_view command(argv[1], std::strlen(argv[1]));
-//   auto &command = args[std::to_underlying(InputArgPos::Command)];
-
-//   if (command == "list") {
-//     // list_all_hid_devices();
-//   } else if (command == "send") {
-//     // Expected input: 0xAA 0xBB 0xCC 0xDD
-//     hidapi::VendorID deviceVID = std::stoi(args[InputArgPos::VID], nullptr, 16);
-//     hidapi::ProductID devicePID = std::stoi(args[InputArgPos::PID], nullptr, 16);
-//     std::vector<std::byte> buff = std::span{args}.subspan(InputArgPos::BUFF) | std::ranges::transform([](auto value) {
-//       // validate the input string is not larger than a byte of 8bit
-//       return std::byte{std::stoi(value, nullptr, 16)};
-//     });
-//     // auto res = send_and_receive_response(deviceVID, devicePID, buff);
-    
-//   }
-// }
