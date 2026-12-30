@@ -2,7 +2,6 @@
 
 #include <stdlib.h>
 
-
 int HID_API_EXPORT HID_API_CALL hid_write(hid_device* dev, unsigned char const* data, size_t length) { return 0; }
 
 int HID_API_EXPORT HID_API_CALL

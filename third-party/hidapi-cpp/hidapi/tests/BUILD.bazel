@@ -48,7 +48,6 @@ cc_test(
     ],
 )
 
-
 cc_test(
     name = "device_failed_read_timeout",
     srcs = [

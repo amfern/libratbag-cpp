@@ -73,7 +73,7 @@ std::optional<HIDBuffer> HIDDevice::read(std::size_t max_length, ReadTimeoutMill
     throw std::runtime_error(std::format("HID read error: {}", err));
   }
 
-  // i think i should let the 
+  // i think i should let the
   buf.resize(bytes_read);
   return buf;
 }
@@ -81,7 +81,7 @@ std::optional<HIDBuffer> HIDDevice::read(std::size_t max_length, ReadTimeoutMill
 void HIDDevice::write(HIDBuffer const& buf) {
   assert("called on moved-from object" && isValid());
 
-  auto buf_ptr = reinterpret_cast<const unsigned char*>(buf.data());
+  auto buf_ptr = reinterpret_cast<unsigned char const*>(buf.data());
   auto bytes_written = hid_write(handle_, buf_ptr, buf.size());
 
   if (bytes_written == buf.size()) {
