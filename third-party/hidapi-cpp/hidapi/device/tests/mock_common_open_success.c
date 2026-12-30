@@ -48,31 +48,6 @@ HID_API_EXPORT hid_device* HID_API_CALL hid_open_path(char const* path) {
   return dev;
 }
 
-int HID_API_EXPORT HID_API_CALL hid_write(hid_device* dev, unsigned char const* data, size_t length) { return length; }
-
-int HID_API_EXPORT HID_API_CALL
-hid_read_timeout(hid_device* dev, unsigned char* data, size_t length, int milliseconds) {
-  for (int i = 0; i < length; i++) {
-    data[i] = i;
-  }
-
-  return length;
-}
-
-int HID_API_EXPORT HID_API_CALL hid_send_feature_report(hid_device* dev, unsigned char const* data, size_t length) {
-  return length;
-}
-
-int HID_API_EXPORT HID_API_CALL hid_get_feature_report(hid_device* dev, unsigned char* data, size_t length) {
-  for (int i = 1; i < length; i++) {
-    data[i] = i - 1;
-  }
-
-  return length;
-}
-
-HID_API_EXPORT const wchar_t* HID_API_CALL hid_error(hid_device* dev) { return L"Success"; }
-
 // TODO: i don't want to reimplement those functions, i'd rather use the original one
 void HID_API_EXPORT hid_close(hid_device* dev) {
   if (!dev) return;

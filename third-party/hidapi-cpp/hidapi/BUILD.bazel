@@ -15,7 +15,7 @@ cc_library(
 cc_library(
     name = "device_info",
     srcs = [
-        "device_info.cpp",
+        "device_info/device_info.cpp",
     ],
     hdrs = [
         "device_info.hpp",
@@ -38,7 +38,7 @@ cc_library(
 cc_library(
     name = "device",
     srcs = [
-        "device.cpp",
+        "device/device.cpp",
     ],
     hdrs = [
         "device.hpp",

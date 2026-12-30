@@ -56,7 +56,7 @@ TEST(DeviceInfoTest, CanMove) {
   EXPECT_EQ(newDeviceInfo.interface_number(), 4);
   EXPECT_EQ(newDeviceInfo.bus_type(), hidapi::HidBusType::SPI);
 
-  // check that the moved-from is valid bu unspecified
+  // check that the moved-from is valid but unspecified
   // std:: library expects that object after move:
   //  1. Can be destroyed
   //  2. Can be moved into

@@ -37,18 +37,9 @@ struct hid_device_ {
   struct hid_device_info* device_info;
 };
 
-HID_API_EXPORT hid_device* HID_API_CALL hid_open_path(char const* path) {
-  hid_device* dev = (hid_device*)calloc(1, sizeof(hid_device));
+HID_API_EXPORT hid_device* HID_API_CALL hid_open_path(char const* path) { return NULL; }
 
-  if (dev == NULL) {
-    return NULL;
-  }
-  dev->device_handle = -1;
-
-  return dev;
-}
-
-int HID_API_EXPORT HID_API_CALL hid_write(hid_device* dev, unsigned char const* data, size_t length) { return 0; }
+int HID_API_EXPORT HID_API_CALL hid_write(hid_device* dev, unsigned char const* data, size_t length) { return length; }
 
 int HID_API_EXPORT HID_API_CALL
 hid_read_timeout(hid_device* dev, unsigned char* data, size_t length, int milliseconds) {
@@ -63,13 +54,6 @@ int HID_API_EXPORT HID_API_CALL hid_get_feature_report(hid_device* dev, unsigned
   return -1;
 }
 
-HID_API_EXPORT const wchar_t* HID_API_CALL hid_error(hid_device* dev) { return L"Zero buffer/length"; }
+HID_API_EXPORT const wchar_t* HID_API_CALL hid_error(hid_device* dev) { return L"Success"; }
 
-// TODO: i don't want to reimplement those functions, i'd rather use the original one
-void HID_API_EXPORT hid_close(hid_device* dev) {
-  if (!dev) return;
-
-  hid_free_enumeration(dev->device_info);
-
-  free(dev);
-}
+void HID_API_EXPORT hid_close(hid_device* dev) {}
