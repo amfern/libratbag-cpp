@@ -37,9 +37,7 @@ struct hid_device_ {
   struct hid_device_info* device_info;
 };
 
-HID_API_EXPORT hid_device* HID_API_CALL hid_open_path(char const* path) {
-  return NULL;
-}
+HID_API_EXPORT hid_device* HID_API_CALL hid_open_path(char const* path) { return NULL; }
 
 int HID_API_EXPORT HID_API_CALL hid_write(hid_device* dev, unsigned char const* data, size_t length) { return length; }
 
@@ -58,4 +56,4 @@ int HID_API_EXPORT HID_API_CALL hid_get_feature_report(hid_device* dev, unsigned
 
 HID_API_EXPORT const wchar_t* HID_API_CALL hid_error(hid_device* dev) { return L"Success"; }
 
-void HID_API_EXPORT hid_close(hid_device* dev) { }
+void HID_API_EXPORT hid_close(hid_device* dev) {}
