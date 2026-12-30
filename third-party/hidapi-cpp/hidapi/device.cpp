@@ -73,8 +73,7 @@ std::optional<HIDBuffer> HIDDevice::read(std::size_t max_length, ReadTimeoutMill
     throw std::runtime_error(std::format("HID read error: {}", err));
   }
 
-  // TODO: add tests that correctly checks that the size matches to what was read and not the max buffer
-  // TODO: should i also shrink v.shrink_to_fit(); to reclaim capacity?
+  // i think i should let the 
   buf.resize(bytes_read);
   return buf;
 }

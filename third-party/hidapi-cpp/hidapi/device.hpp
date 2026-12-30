@@ -63,6 +63,9 @@ class HIDDevice {
   // - timeout of 0, will read max_length and exit imidiatly
   // note: We dont' support block from wait C hipapi, as it may result in
   // deadlock and not something an api should get into even by mistake
+  // return: on success the returned buffer will have the capacity of max_length while size will be exactly the amount
+  // bytes returned from hid device. Consider using shrink_to_fit() to reduce the buf size
+  // on failure empty optional will be retruned
   // TODO: add tests for calling read() without parameters
   std::optional<HIDBuffer> read(std::size_t max_length = 100, ReadTimeoutMilli timeout = ReadTimeoutMilli{100});
   void write(HIDBuffer const& buf);

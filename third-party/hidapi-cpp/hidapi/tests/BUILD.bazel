@@ -14,6 +14,7 @@ cc_test(
 cc_test(
     name = "device_info_success",
     srcs = [
+        "mock_common_hid_enumurate_open_success.c",
         "mock_hid_success.c",
         "test_device_info_success.cpp",
     ],
@@ -47,9 +48,24 @@ cc_test(
     ],
 )
 
+
+cc_test(
+    name = "device_failed_read_timeout",
+    srcs = [
+        "mock_common_hid_enumurate_open_success.c",
+        "mock_hid_failed_read_timeout.c",
+        "test_device_failed_to_read_timeout.cpp",
+    ],
+    deps = [
+        "//hidapi:device",
+        "@googletest//:gtest_main",
+    ],
+)
+
 cc_test(
     name = "device_failed_write_and_read",
     srcs = [
+        "mock_common_hid_enumurate_open_success.c",
         "mock_hid_failed_write_and_read.c",
         "test_device_failed_to_write_and_read.cpp",
     ],
@@ -62,6 +78,7 @@ cc_test(
 cc_test(
     name = "device_success",
     srcs = [
+        "mock_common_hid_enumurate_open_success.c",
         "mock_hid_success.c",
         "test_device_success.cpp",
     ],
