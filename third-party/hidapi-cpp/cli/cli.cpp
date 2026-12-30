@@ -1,3 +1,4 @@
+#include "hidapi/hid_report.hpp"
 #include "hidapi/hidapi.hpp"
 #include "cli/commands.hpp"
 
@@ -20,11 +21,14 @@ namespace hidapi::cli {
       hidapi::DeviceID devId,
       std::optional<hidapi::HIDPath> path,
       hidapi::HIDBuffer buf,
-      std::ostream& o
+      hidapi::HIDReport report,
+      std::ostream& oss
   ) {
-    { obj.list(o) } -> std::same_as<void>;
+    { obj.list(oss) } -> std::same_as<void>;
 
-    { obj.send(devId, path, buf, o) } -> std::same_as<void>;
+    { obj.send(devId, path, buf, oss) } -> std::same_as<void>;
+
+    { obj.send_feature_report(devId, path, report, oss) } -> std::same_as<void>;
   };
 
   template <CLICallbackLike T>
@@ -34,7 +38,8 @@ namespace hidapi::cli {
         : callbacks_(callbacks),
           program_("hid"),
           list_command_("list"),
-          send_command_("send") {
+          send_command_("send"),
+          send_report_command_("send-report") {
 
       // TODO(ask): i am calling those function, but what if they allocate memoery with new? that would be bad.
       //            Do i need to read the documentation to check if a new memoery is allocated?
@@ -52,6 +57,17 @@ namespace hidapi::cli {
           .scan<'i', std::uint8_t>()
           .help("bytes to be sent");
       program_.add_subparser(send_command_);
+
+      send_report_command_.add_description("Send feature report to hid device");
+      send_report_command_.add_argument("-v", "--vid").required().scan<'i', hidapi::VendorID>().help("vid to probe");
+      send_report_command_.add_argument("-p", "--pid").required().scan<'i', hidapi::ProductID>().help("pid to probe");
+      send_report_command_.add_argument("-i", "--id").required().scan<'i', std::uint8_t>().help("report id to send");
+      send_report_command_.add_argument("-d", "--path").help("filter out device by the path ");
+      send_report_command_.add_argument("data")
+          .nargs(argparse::nargs_pattern::at_least_one)
+          .scan<'i', std::uint8_t>()
+          .help("bytes to be sent");
+      program_.add_subparser(send_report_command_);
     }
 
    void parse_and_exec(int argc, char *argv[]) {
@@ -74,6 +90,22 @@ namespace hidapi::cli {
         //            they are both same size. so it should work? what cast should i use?
 
         callbacks_.send(device_id, path, buf, std::cout);
+      } else if (program_.is_subcommand_used(send_report_command_)) {
+        auto vid = send_report_command_.get<hidapi::VendorID>("--vid");
+        auto pid = send_report_command_.get<hidapi::ProductID>("--pid");
+        auto path = send_report_command_.present<std::string>("--path");
+        auto report_id = hidapi::ReportID{send_report_command_.get<std::uint8_t>("--id")};
+        hidapi::DeviceID device_id(vid, pid);
+        auto data = send_report_command_.get<std::vector<std::uint8_t>>("data") |
+          std::views::transform([](std::uint8_t b) { return static_cast<std::byte>(b); }) |
+          std::ranges::to<std::vector<std::byte>>();
+
+        // TODO(ask): can cast std::vector<std::uint8_t> to std::vector<std::byte>, without copying?
+        //            they are both same size. so it should work? what cast should i use?
+
+        hidapi::HIDReport report(report_id, hidapi::ReportData{data});
+
+        callbacks_.send_feature_report(device_id, path, report, std::cout);
       }
     }
 
@@ -84,6 +116,7 @@ namespace hidapi::cli {
     ArgumentParser program_;
     ArgumentParser list_command_;
     ArgumentParser send_command_;
+    ArgumentParser send_report_command_;
   };
 
 }  // namespace hidapi::cli

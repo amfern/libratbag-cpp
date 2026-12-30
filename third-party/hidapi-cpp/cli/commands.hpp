@@ -1,3 +1,4 @@
+#include "hidapi/hid_report.hpp"
 #include "hidapi/hidapi.hpp"
 
 #include <algorithm>
@@ -52,6 +53,40 @@ namespace hidapi::cli {
     // TODO: Maybe i should have an sane default max size and timeout?
     // TODO: add check that if returned 0, means a timeout? is there anyother way to distinguish from timeout? and a zero response?
     auto response_buf = device.read();
+    if (response_buf.has_value()) {
+      std::println(oss, "received response of {}", response_buf.value());
+    } else {
+      std::println(oss, "No response rceived");
+    }
+  }
+
+
+  void
+  send_feature_report(hidapi::DeviceID device_id, std::optional<hidapi::HIDPath> path, hidapi::HIDReport report, std::ostream& oss = std::cout) {
+    auto device_info = [device_id, path]() -> hidapi::HIDDeviceInfo {
+      auto devices_infos = HIDDeviceInfo::enumerate_hid_devices(device_id);
+      if (!path.has_value()) {
+        // return the first occurance of the device_info
+        return std::move(devices_infos.front());
+      }
+
+      auto device_info = std::ranges::find(devices_infos, path, &hidapi::HIDDeviceInfo::path);
+
+      // Search the entire range directly
+      if (device_info == devices_infos.end()) {
+        throw std::invalid_argument(std::format("Device with path: {} not found", path.value()));
+      }
+
+      return std::move(*device_info);
+    }();
+
+    std::println(oss, "will send to {}, {}, {}", device_id, device_info.path(), report);
+
+    auto device = hidapi::HIDDevice::open(std::move(device_info));
+
+    device.send_feature_report(report);
+
+    auto response_buf = device.receive_feature_report(report.report());
     if (response_buf.has_value()) {
       std::println(oss, "received response of {}", response_buf.value());
     } else {
