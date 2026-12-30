@@ -22,6 +22,8 @@ class HIDReportInternal : private HIDBuffer {
   // the cache line even before reaching the memory
   HIDReportInternal(ReportID report, std::size_t report_data_size);
 
+  HIDReportInternal(ReportID report, ReportData data);
+
   bool operator==(HIDReportInternal const& rhs) const = default;
   std::strong_ordering operator<=>(HIDReportInternal const& rhs) const = default;
 

@@ -116,7 +116,7 @@ std::optional<HIDReport> HIDDevice::receive_feature_report(ReportID report_id, s
   return report;
 }
 
-void HIDDevice::send_feature_report(HIDReport report) {
+void HIDDevice::send_feature_report(HIDReport& report) {
   assert("called on moved-from object" && isValid());
 
   auto buf_ptr = reinterpret_cast<unsigned char*>(report.data());

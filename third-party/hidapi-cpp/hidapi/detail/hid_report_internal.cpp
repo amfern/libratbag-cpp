@@ -10,8 +10,15 @@ HIDReportInternal::HIDReportInternal(ReportID report, std::size_t report_data_si
   setReport(report);
 }
 
+// TODO: add test for this one constructor
+HIDReportInternal::HIDReportInternal(ReportID report, ReportData data)
+    : HIDBuffer(data.begin() + 1, data.end()) {
+  setReport(report);
+}
+
 bool HIDReportInternal::isValid() const { return !empty(); }
 
+// TODO: call it report id maybe
 ReportID HIDReportInternal::report() const {
   assert("called on moved-from object" && isValid());
   return front();
