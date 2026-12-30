@@ -1,37 +1,14 @@
 load("@rules_cc//cc:defs.bzl", "cc_test")
 
 cc_test(
-    name = "hid_report_success",
-    srcs = [
-        "test_hid_report_success.cpp",
-    ],
-    deps = [
-        "//hidapi:hid_report",
-        "@googletest//:gtest_main",
-    ],
-)
-
-cc_test(
-    name = "device_info_success",
+    name = "device_success",
     srcs = [
         "mock_common_hid_enumurate_open_success.c",
         "mock_hid_success.c",
-        "test_device_info_success.cpp",
+        "test_device_success.cpp",
     ],
     deps = [
-        "//hidapi:device_info",
-        "@googletest//:gtest_main",
-    ],
-)
-
-cc_test(
-    name = "device_info_failed_enumarate",
-    srcs = [
-        "mock_hid_failed_enumarate.c",
-        "test_device_info_failed_enumarate.cpp",
-    ],
-    deps = [
-        "//hidapi:device_info",
+        "//hidapi:device",
         "@googletest//:gtest_main",
     ],
 )
@@ -67,19 +44,6 @@ cc_test(
         "mock_common_hid_enumurate_open_success.c",
         "mock_hid_failed_write_and_read.c",
         "test_device_failed_to_write_and_read.cpp",
-    ],
-    deps = [
-        "//hidapi:device",
-        "@googletest//:gtest_main",
-    ],
-)
-
-cc_test(
-    name = "device_success",
-    srcs = [
-        "mock_common_hid_enumurate_open_success.c",
-        "mock_hid_success.c",
-        "test_device_success.cpp",
     ],
     deps = [
         "//hidapi:device",

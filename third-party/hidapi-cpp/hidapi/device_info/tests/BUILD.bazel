@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+cc_test(
+    name = "device_info_success",
+    srcs = [
+        "mock_enumerate_success.c",
+        "test_device_info_success.cpp",
+    ],
+    deps = [
+        "//hidapi:device_info",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "device_info_failed",
+    srcs = [
+        "mock_enumerate_fail.c",
+        "test_device_info_failed.cpp",
+    ],
+    deps = [
+        "//hidapi:device_info",
+        "@googletest//:gtest_main",
+    ],
+)
