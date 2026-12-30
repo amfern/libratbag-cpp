@@ -10,7 +10,7 @@ namespace hidapi::cli {
   class Commands {
   public:
 
-  static void list_all_hid_devices(std::ostream& oss = std::cout) {
+  void list(std::ostream& oss = std::cout) {
       auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
       for (auto& info : deviceInfos) {
         std::println(oss,"{}", info);
@@ -22,8 +22,8 @@ namespace hidapi::cli {
       // exposting the common portions like path and vid,pid, serial)
     }
 
-  static void
-  send_buffer_to_hid_device(hidapi::DeviceID device_id, std::optional<hidapi::HIDPath> path, hidapi::HIDBuffer buf, std::ostream& oss = std::cout) {
+  void
+  send(hidapi::DeviceID device_id, std::optional<hidapi::HIDPath> path, hidapi::HIDBuffer buf, std::ostream& oss = std::cout) {
     auto device_info = [device_id, path]() -> hidapi::HIDDeviceInfo {
       auto devices_infos = HIDDeviceInfo::enumerate_hid_devices(device_id);
       if (!path.has_value()) {
@@ -41,10 +41,24 @@ namespace hidapi::cli {
       return std::move(*device_info);
     }();
 
-    std::println(oss, "will send to {}, {}", device_id, device_info.path());
+    std::println(oss, "will send to {}, {}, {}", device_id, device_info.path(), buf);
 
     auto device = hidapi::HIDDevice::open(std::move(device_info));
+
+    device.write(buf);
+
+    // TODO: we can block the read indefinatly, or block it on timeout.
+    // What happens when i receive a timeout? should i throw an error?
+    // TODO: Maybe i should have an sane default max size and timeout?
+    // TODO: add check that if returned 0, means a timeout? is there anyother way to distinguish from timeout? and a zero response?
+    auto response_buf = device.read();
+    if (response_buf.has_value()) {
+      std::println(oss, "received response of {}", response_buf.value());
+    } else {
+      std::println(oss, "No response rceived");
+    }
   }
+
 };
 
 }  // namespace hidapi::cli
