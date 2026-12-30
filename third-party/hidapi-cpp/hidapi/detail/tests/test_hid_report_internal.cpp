@@ -75,3 +75,20 @@ TEST(HidReportInternalTest, CanInitializeFromBuffer) {
   ASSERT_EQ(data[4], std::byte{5});
   ASSERT_EQ(data[5], std::byte{6});
 }
+
+TEST(HidReportInternalTest, CanInitializeFromContainer) {
+  std::vector<std::byte> buf{std::byte{1}, std::byte{2}, std::byte{3}, std::byte{4}, std::byte{5}, std::byte{6}};
+
+  // preallocate report object
+  hidapi::detail::HIDReportInternal report(hidapi::detail::ReportID{0x22}, hidapi::detail::ReportData{buf});
+
+  auto data = report.reportData();
+
+  ASSERT_EQ(report.report(), hidapi::detail::ReportID{0x22});
+  ASSERT_EQ(data[0], std::byte{1});
+  ASSERT_EQ(data[1], std::byte{2});
+  ASSERT_EQ(data[2], std::byte{3});
+  ASSERT_EQ(data[3], std::byte{4});
+  ASSERT_EQ(data[4], std::byte{5});
+  ASSERT_EQ(data[5], std::byte{6});
+}

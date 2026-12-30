@@ -10,10 +10,9 @@ HIDReportInternal::HIDReportInternal(ReportID report, std::size_t report_data_si
   setReport(report);
 }
 
-// TODO: add test for this one constructor
 HIDReportInternal::HIDReportInternal(ReportID report, ReportData data)
-    : HIDBuffer(data.begin() + 1, data.end()) {
-  setReport(report);
+    : HIDReportInternal{report, data.size()} {
+  std::ranges::copy(data, begin() + 1);
 }
 
 bool HIDReportInternal::isValid() const { return !empty(); }
