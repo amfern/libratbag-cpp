@@ -73,13 +73,16 @@ std::optional<HIDBuffer> HIDDevice::read(std::size_t max_length, ReadTimeoutMill
     throw std::runtime_error(std::format("HID read error: {}", err));
   }
 
+  // TODO: add tests that correctly checks that the size matches to what was read and not the max buffer
+  // TODO: should i also shrink v.shrink_to_fit(); to reclaim capacity?
+  buf.resize(bytes_read);
   return buf;
 }
 
-void HIDDevice::write(HIDBuffer buf) {
+void HIDDevice::write(HIDBuffer const& buf) {
   assert("called on moved-from object" && isValid());
 
-  auto buf_ptr = reinterpret_cast<unsigned char*>(buf.data());
+  auto buf_ptr = reinterpret_cast<const unsigned char*>(buf.data());
   auto bytes_written = hid_write(handle_, buf_ptr, buf.size());
 
   if (bytes_written == buf.size()) {

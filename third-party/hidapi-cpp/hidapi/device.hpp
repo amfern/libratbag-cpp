@@ -63,8 +63,9 @@ class HIDDevice {
   // - timeout of 0, will read max_length and exit imidiatly
   // note: We dont' support block from wait C hipapi, as it may result in
   // deadlock and not something an api should get into even by mistake
-  std::optional<HIDBuffer> read(std::size_t max_length, ReadTimeoutMilli timeout = ReadTimeoutMilli{0});
-  void write(HIDBuffer buf);
+  // TODO: add tests for calling read() without parameters
+  std::optional<HIDBuffer> read(std::size_t max_length = 100, ReadTimeoutMilli timeout = ReadTimeoutMilli{100});
+  void write(HIDBuffer const& buf);
 
   std::optional<HIDReport> receive_feature_report(ReportID report_id, std::size_t length);
   void send_feature_report(HIDReport report);
