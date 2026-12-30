@@ -10,8 +10,14 @@ HIDReportInternal::HIDReportInternal(ReportID report, std::size_t report_data_si
   setReport(report);
 }
 
+HIDReportInternal::HIDReportInternal(ReportID report, ReportData data)
+    : HIDReportInternal{report, data.size()} {
+  std::ranges::copy(data, begin() + 1);
+}
+
 bool HIDReportInternal::isValid() const { return !empty(); }
 
+// TODO: call it report id maybe
 ReportID HIDReportInternal::report() const {
   assert("called on moved-from object" && isValid());
   return front();

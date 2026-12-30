@@ -66,12 +66,11 @@ class HIDDevice {
   // return: on success the returned buffer will have the capacity of max_length while size will be exactly the amount
   // bytes returned from hid device. Consider using shrink_to_fit() to reduce the buf size
   // on failure empty optional will be retruned
-  // TODO: add tests for calling read() without parameters
   std::optional<HIDBuffer> read(std::size_t max_length = 100, ReadTimeoutMilli timeout = ReadTimeoutMilli{100});
   void write(HIDBuffer const& buf);
 
-  std::optional<HIDReport> receive_feature_report(ReportID report_id, std::size_t length);
-  void send_feature_report(HIDReport report);
+  std::optional<HIDReport> receive_feature_report(ReportID report_id, std::size_t length = 100);
+  void send_feature_report(HIDReport& report);
 
  private:
   explicit HIDDevice(hid_device* handle, HIDDeviceInfo device_info);
