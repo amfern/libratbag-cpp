@@ -3,7 +3,7 @@ load("@rules_cc//cc:defs.bzl", "cc_test")
 cc_test(
     name = "device_success",
     srcs = [
-        "mock_common_hid_enumurate_open_success.c",
+        "mock_common_open_success.c",
         "mock_hid_success.c",
         "test_device_success.cpp",
     ],
@@ -28,7 +28,7 @@ cc_test(
 cc_test(
     name = "device_failed_read_timeout",
     srcs = [
-        "mock_common_hid_enumurate_open_success.c",
+        "mock_common_open_success.c",
         "mock_hid_failed_read_timeout.c",
         "test_device_failed_to_read_timeout.cpp",
     ],
@@ -41,7 +41,7 @@ cc_test(
 cc_test(
     name = "device_failed_write_and_read",
     srcs = [
-        "mock_common_hid_enumurate_open_success.c",
+        "mock_common_open_success.c",
         "mock_hid_failed_write_and_read.c",
         "test_device_failed_to_write_and_read.cpp",
     ],
