@@ -20,7 +20,7 @@ TEST(HidReportInternalTest, CanInitialize) {
   data[5] = {5};
   data[6] = {6};
 
-  ASSERT_EQ(report.report(), std::byte{0x77});
+  ASSERT_EQ(report.reportId(), std::byte{0x77});
   ASSERT_EQ(data[0], std::byte{0});
   ASSERT_EQ(data[6], std::byte{6});
   ASSERT_EQ(data[7], std::byte{0});
@@ -30,7 +30,7 @@ TEST(HidReportInternalTest, CanInitializeWithZero) {
   hidapi::detail::HIDReportInternal report(hidapi::detail::ReportID{0x77}, std::size_t{0});
   auto data = report.reportData();
 
-  ASSERT_EQ(report.report(), std::byte{0x77});
+  ASSERT_EQ(report.reportId(), std::byte{0x77});
   ASSERT_EQ(data.size(), std::size_t{0});
 }
 
@@ -67,7 +67,7 @@ TEST(HidReportInternalTest, CanInitializeFromBuffer) {
 
   auto data = report.reportData();
 
-  ASSERT_EQ(report.report(), hidapi::detail::ReportID{0x77});
+  ASSERT_EQ(report.reportId(), hidapi::detail::ReportID{0x77});
   ASSERT_EQ(data[0], std::byte{1});
   ASSERT_EQ(data[1], std::byte{2});
   ASSERT_EQ(data[2], std::byte{3});
@@ -84,7 +84,7 @@ TEST(HidReportInternalTest, CanInitializeFromContainer) {
 
   auto data = report.reportData();
 
-  ASSERT_EQ(report.report(), hidapi::detail::ReportID{0x22});
+  ASSERT_EQ(report.reportId(), hidapi::detail::ReportID{0x22});
   ASSERT_EQ(data[0], std::byte{1});
   ASSERT_EQ(data[1], std::byte{2});
   ASSERT_EQ(data[2], std::byte{3});

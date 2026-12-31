@@ -31,7 +31,7 @@ class HIDReportInternal : private HIDBuffer {
   bool isValid() const;
 
   // members
-  ReportID report() const;
+  ReportID reportId() const;
   void setReport(ReportID report_id);
 
   ReportData reportData();

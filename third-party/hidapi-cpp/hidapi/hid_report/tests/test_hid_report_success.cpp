@@ -22,7 +22,7 @@ TEST(HidReportTest, CanInitialize) {
   data[5] = {5};
   data[6] = {6};
 
-  ASSERT_EQ(report.report(), std::byte{0x77});
+  ASSERT_EQ(report.reportId(), std::byte{0x77});
   assert(data[6] == std::byte{6});
 }
 
@@ -74,14 +74,14 @@ TEST(HidReportInternalTest, CanMove) {
   hidapi::HIDReport report(hidapi::ReportID{0x77}, std::byte{12});
   auto newReport = hidapi::HIDReport(std::move(report));
 
-  ASSERT_EQ(newReport.report(), std::byte{0x77});
+  ASSERT_EQ(newReport.reportId(), std::byte{0x77});
   ASSERT_EQ(newReport.reportData().front(), std::byte{12});
 
   report = std::move(newReport);
-  ASSERT_EQ(report.report(), std::byte{0x77});
+  ASSERT_EQ(report.reportId(), std::byte{0x77});
   ASSERT_EQ(report.reportData().front(), std::byte{12});
 
-  ASSERT_DEATH(newReport.report(), ".*called on moved-from object");
+  ASSERT_DEATH(newReport.reportId(), ".*called on moved-from object");
   ASSERT_DEATH(newReport.setReport(std::byte{0x77}), ".*called on moved-from object");
   ASSERT_DEATH(newReport.reportData(), ".*called on moved-from object");
   ASSERT_DEATH(newReport.buffer(), ".*called on moved-from object");

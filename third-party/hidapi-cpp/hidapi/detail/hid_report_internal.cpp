@@ -17,8 +17,7 @@ HIDReportInternal::HIDReportInternal(ReportID report, ReportData data)
 
 bool HIDReportInternal::isValid() const { return !empty(); }
 
-// TODO: call it report id maybe
-ReportID HIDReportInternal::report() const {
+ReportID HIDReportInternal::reportId() const {
   assert("called on moved-from object" && isValid());
   return front();
 };
