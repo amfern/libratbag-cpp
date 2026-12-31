@@ -80,3 +80,24 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
     EXPECT_TRUE(std::regex_match(g502_to_string, std::regex(regex_fmt))) << g502_to_string << std::endl << regex_fmt;
   }
 }
+
+// call the underlying API and compare the two...will work on all PC's
+TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
+  // TODO(ask): how do catch error and return the std::vector out of the catch block?
+  //            Because in this code, the std::vector is created, and then a new std::vector returned rom
+  //            enumerate_hid_devices is copied over. will the copy constructor be called, Or there will be a copy
+  //            elission? If copy elission happens, then i guess it documented in the language somewhere?
+  hidapi::HIDDeviceInfoList deviceInfos;
+  try {
+    deviceInfos = HIDDeviceInfo::enumerate_hid_devices({G502_VID, G502_PID});
+  } catch (std::runtime_error e) {
+  }
+
+  if (deviceInfos.empty()) {
+    GTEST_SKIP() << "Skipping this test because the device Logitech Gaming "
+                    "Mouse G502 not found.";
+  }
+
+  auto device = HIDDevice::open(deviceInfos[4]);
+  
+}

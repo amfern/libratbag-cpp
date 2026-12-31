@@ -29,64 +29,37 @@ enum class HIDUsagePageInternal : uint16_t {
   UnicodePage = 0x10,
   SoCPage = 0x11,
   EyeAndHeadTrackersPage = 0x12,
-  Reserved = 0x13,
   AuxiliaryDisplayPage = 0x14,
-  Reserved1Start = 0x15,
-  Reserved1End = 0x1F,
+  // 0x15-0x1F Reserved
   SensorsPage = 0x20,
-  Reserved2Start = 0x21,
-  Reserved2End = 0x3F,
+  // 0x21-0x3F Reserved
   MedicalInstrumentPage = 0x40,
   BrailleDisplayPage = 0x41,
-  Reserved3Start = 0x42,
-  Reserved3End = 0x58,
+  // 0x42-0x58 Reserved
   LightingAndIlluminationPage = 0x59,
-  Reserved4Start = 0x5A,
-  Reserved4End = 0x7A,
+  // 0x5A-0x7A Reserved
   MonitorPage = 0x27,
   MonitorEnumeratedPage = 0x81,
   VESAVirtualControlsPage = 0x82,
-  Reserved5 = 0x83,
+  // 0x83 Reserved
   PowerPage = 0x84,
   BatterySystemPage = 0x85,
-  Reserved6Start = 0x86,
-  Reserved6End = 0x8B,
+  // 0x86-0x8B Reserved
   BarcodeScannerPage = 0x8C,
   ScalesPage = 0x8D,
   MagneticStripeReaderPage = 0x8E,
-  Reserved7 = 0x8F,
+  // 0x8F Reserved
   CameraControlPage = 0x90,
   ArcadePage = 0x91,
   GamingDevicePage = 0x92,
-  Reserved8Start = 0x93,
-  Reserved8End = 0xF1CF,
+  // 0x93-0xF1CF Reserved
   FIDOAlliancePage = 0xF1D0,
-  Reserved9Start = 0xF1D1,
-  Reserved9End = 0xFEFF,
-  VendorDefinedStart = 0xFF00,
-  VendorDefinedEnd = 0xFFFF,
+  // 0xF1D1-0xFEFF Reserved
+  VendorDefined = 0xFF00, // - 0xFFFF
 };
 
-constexpr bool is_hid_user_page_reserved_range(HIDUsagePageInternal usage_page) {
-  static std::pair<HIDUsagePageInternal, HIDUsagePageInternal> reserved_ranges[] = {
-      {HIDUsagePageInternal::Reserved1Start, HIDUsagePageInternal::Reserved1End},
-      {HIDUsagePageInternal::Reserved2Start, HIDUsagePageInternal::Reserved2End},
-      {HIDUsagePageInternal::Reserved3Start, HIDUsagePageInternal::Reserved3End},
-      {HIDUsagePageInternal::Reserved4Start, HIDUsagePageInternal::Reserved4End},
-      {HIDUsagePageInternal::Reserved5, HIDUsagePageInternal::Reserved5},
-      {HIDUsagePageInternal::Reserved6Start, HIDUsagePageInternal::Reserved6End},
-      {HIDUsagePageInternal::Reserved7, HIDUsagePageInternal::Reserved7},
-      {HIDUsagePageInternal::Reserved8Start, HIDUsagePageInternal::Reserved8End},
-      {HIDUsagePageInternal::Reserved9Start, HIDUsagePageInternal::Reserved9End},
-  };
-
-  return std::ranges::any_of(reserved_ranges, [usage_page](auto reserved_range) -> bool {
-    return usage_page >= reserved_range.first && usage_page <= reserved_range.second;
-  });
-}
-
 constexpr bool is_hid_user_page_vendor_range(HIDUsagePageInternal usage_page) {
-  return usage_page >= HIDUsagePageInternal::VendorDefinedStart && usage_page <= HIDUsagePageInternal::VendorDefinedEnd;
+  return usage_page >= HIDUsagePageInternal::VendorDefined;
 }
 
 // with c++26 we can use reflections instead of manual switch case
@@ -132,89 +105,48 @@ inline constexpr std::string_view hid_user_page_to_string(HIDUsagePageInternal u
       return std::string_view("SoCPage");
     case HIDUsagePageInternal::EyeAndHeadTrackersPage:
       return std::string_view("EyeAndHeadTrackersPage");
-    case HIDUsagePageInternal::Reserved:
-      return std::string_view("Reserved");
     case HIDUsagePageInternal::AuxiliaryDisplayPage:
       return std::string_view("AuxiliaryDisplayPage");
-    case HIDUsagePageInternal::Reserved1Start:
-      break;
-    case HIDUsagePageInternal::Reserved1End:
-      break;
     case HIDUsagePageInternal::SensorsPage:
       return std::string_view("SensorsPage");
-    case HIDUsagePageInternal::Reserved2Start:
-      break;
-    case HIDUsagePageInternal::Reserved2End:
-      break;
     case HIDUsagePageInternal::MedicalInstrumentPage:
       return std::string_view("MedicalInstrumentPage");
     case HIDUsagePageInternal::BrailleDisplayPage:
       return std::string_view("BrailleDisplayPage");
-    case HIDUsagePageInternal::Reserved3Start:
-      break;
-    case HIDUsagePageInternal::Reserved3End:
-      break;
     case HIDUsagePageInternal::LightingAndIlluminationPage:
       return std::string_view("LightingAndIlluminationPage");
-    case HIDUsagePageInternal::Reserved4Start:
-      break;
-    case HIDUsagePageInternal::Reserved4End:
-      break;
     case HIDUsagePageInternal::MonitorPage:
       return std::string_view("MonitorPage");
     case HIDUsagePageInternal::MonitorEnumeratedPage:
       return std::string_view("MonitorEnumeratedPage");
     case HIDUsagePageInternal::VESAVirtualControlsPage:
       return std::string_view("VESAVirtualControlsPage");
-    case HIDUsagePageInternal::Reserved5:
-      break;
     case HIDUsagePageInternal::PowerPage:
       return std::string_view("PowerPage");
     case HIDUsagePageInternal::BatterySystemPage:
       return std::string_view("BatterySystemPage");
-    case HIDUsagePageInternal::Reserved6Start:
-      break;
-    case HIDUsagePageInternal::Reserved6End:
-      break;
     case HIDUsagePageInternal::BarcodeScannerPage:
       return std::string_view("BarcodeScannerPage");
     case HIDUsagePageInternal::ScalesPage:
       return std::string_view("ScalesPage");
     case HIDUsagePageInternal::MagneticStripeReaderPage:
       return std::string_view("MagneticStripeReaderPage");
-    case HIDUsagePageInternal::Reserved7:
-      break;
     case HIDUsagePageInternal::CameraControlPage:
       return std::string_view("CameraControlPage");
     case HIDUsagePageInternal::ArcadePage:
       return std::string_view("ArcadePage");
     case HIDUsagePageInternal::GamingDevicePage:
       return std::string_view("GamingDevicePage");
-    case HIDUsagePageInternal::Reserved8Start:
-      break;
-    case HIDUsagePageInternal::Reserved8End:
-      break;
     case HIDUsagePageInternal::FIDOAlliancePage:
       return std::string_view("FIDOAlliancePage");
-    case HIDUsagePageInternal::Reserved9Start:
-      break;
-    case HIDUsagePageInternal::Reserved9End:
-      break;
-    case HIDUsagePageInternal::VendorDefinedStart:
-      break;
-    case HIDUsagePageInternal::VendorDefinedEnd:
-      break;
-  }
-
-  if (is_hid_user_page_reserved_range(usage_page)) {
-    return std::string_view("Reserved");
+    case HIDUsagePageInternal::VendorDefined:
   }
 
   if (is_hid_user_page_vendor_range(usage_page)) {
     return std::string_view("VendorDefined");
   }
 
-  return std::string_view("Unknown");
+  return std::string_view("Reserved");
 }
 
 }  // namespace hidapi::detail

@@ -1,0 +1,11 @@
+cc_test(
+    name = "commands",
+    srcs = [
+        "mock_hid_success.c",
+        "test_commands.cpp",
+    ],
+    deps = [
+        "//cli:commands",
+        "@googletest//:gtest_main",
+    ],
+)

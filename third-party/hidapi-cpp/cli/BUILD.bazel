@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+cc_library(
+    name = "commands",
+    hdrs = [
+        "commands.hpp",
+    ],
+    deps = [
+        "//hidapi",
+    ],
+    visibility = ["//:__subpackages__"],
+)
+
+# bazel run //cli -- send --vid 0x046d --pid 0xc332 --path /dev/hidraw1 0xAA 0xBB
+cc_binary(
+    name = "cli",
+    srcs = ["cli.cpp"],
+    deps = [
+        "@argparse",
+        ":commands",
+    ],
+)

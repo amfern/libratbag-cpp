@@ -3,9 +3,12 @@
 #include "hidapi/detail/hid_bus_type_internal.hpp"
 #include "hidapi/detail/hid_usage_page_internal.hpp"
 
+#include <atomic>
 #include <cstdint>
 #include <string_view>
+#include <utility>
 #include <vector>
+#include <span>
 
 namespace hidapi {
 
@@ -67,6 +70,7 @@ class HIDAPIString : public std::wstring_view {
 using ReleaseNumber = uint16_t;
 
 using HIDUsagePage = hidapi::detail::HIDUsagePageInternal;
+using HIDUsagePageList = std::vector<hidapi::detail::HIDUsagePageInternal>;
 
 // TODO: usage meaning is also an enum that changes based on the UsagePage enum
 using Usage = uint16_t;
@@ -80,7 +84,9 @@ class HIDDeviceInfo {
   // - assigments
   // - comparitors
   // - member function
- public:
+public:
+
+  // list all hid devices
   static HIDDeviceInfoList enumerate_hid_devices(DeviceID deviceID = {0, 0});
 
   friend std::ostream& operator<<(std::ostream& os, HIDDeviceInfo const& info);
@@ -94,9 +100,6 @@ class HIDDeviceInfo {
 
   bool isValid() const;
 
-  // TODO: Should i call open from here or should i create an class that
-  // receives hid device HIDDevice open() const;
-
   /** Platform-specific device path */
   HIDPath path() const;
   DeviceID device_id() const;
@@ -107,11 +110,15 @@ class HIDDeviceInfo {
   HIDAPIString manufacturer_string() const;
   HIDAPIString product_string() const;
   /** Usage Page for this Device/Interface
-          (Windows/Mac/hidraw only) */
-  HIDUsagePage usage_page() const;
+      (Windows/Mac/hidraw only) */
+  // TODO: move usage_page to private detail only implementation, will need to adjust the tests.
+  // HIDUsagePage usage_page() const;
+  // TODO(ask): should i use "const &auto" or std::span<> to return an view to the std::vector object
+  std::span<const HIDUsagePage> usage_pages() const;
   /** Usage for this Device/Interface
           (Windows/Mac/hidraw only) */
 
+  // TODO: move usage to private detail only implementation
   Usage usage() const;
   InterfaceNumber interface_number() const;
   HidBusType bus_type() const;
@@ -126,6 +133,7 @@ class HIDDeviceInfo {
   HIDAPIString serial_number_;
   HIDAPIString manufacturer_string_;
   HIDAPIString product_string_;
+  HIDUsagePageList usage_pages_;  
 };
 
 }  // namespace hidapi
@@ -154,7 +162,7 @@ struct formatter<hidapi::HIDDeviceInfo> : formatter<string_view> {
         ctx.out(),
         "HIDDeviceInfo(path: {}, deviceId: {}, serial_number: {}, "
         "release_number: {:#05x}, "
-        "manufacturer_string: {}, product_string = {}, usage_page "
+        "manufacturer_string: {}, product_string = {}, usage_pages "
         "= {}, usage = {:#04x}, interface_number = {}, bus_type = {})",
         info.path(),
         info.device_id(),
@@ -162,7 +170,8 @@ struct formatter<hidapi::HIDDeviceInfo> : formatter<string_view> {
         info.release_number(),
         info.manufacturer_string(),
         info.product_string(),
-        info.usage_page(),
+        info.usage_pages(),
+        // std::to_underlying(info.usage_pages()),
         info.usage(),
         info.interface_number(),
         info.bus_type()
