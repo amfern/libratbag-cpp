@@ -35,8 +35,8 @@ class HIDReport : private hidapi::detail::HIDReportInternal {
   std::strong_ordering operator<=>(HIDReport const& rhs) const = default;
 
   using hidapi::detail::HIDReportInternal::buffer;
-  using hidapi::detail::HIDReportInternal::reportId;
   using hidapi::detail::HIDReportInternal::reportData;
+  using hidapi::detail::HIDReportInternal::reportId;
   using hidapi::detail::HIDReportInternal::setReport;
 };
 
