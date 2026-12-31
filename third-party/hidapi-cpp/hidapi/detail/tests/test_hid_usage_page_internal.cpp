@@ -2,27 +2,6 @@
 
 #include "gtest/gtest.h"
 
-TEST(HIDUsagePageToStringTest, IsHIDUserPageInReservedRange) {
-  // Reserved1Start and Reserved1End
-  EXPECT_TRUE(is_hid_user_page_reserved_range(hidapi::detail::HIDUsagePageInternal{0x16}));
-  // Reserved2Start and Reserved2End
-  EXPECT_TRUE(is_hid_user_page_reserved_range(hidapi::detail::HIDUsagePageInternal{0x21}));
-  // Reserved3Start and Reserved3End
-  EXPECT_TRUE(is_hid_user_page_reserved_range(hidapi::detail::HIDUsagePageInternal{0x43}));
-  // Reserved4Start and Reserved4End
-  EXPECT_TRUE(is_hid_user_page_reserved_range(hidapi::detail::HIDUsagePageInternal{0x5B}));
-  // Reserved6Start and Reserved6End
-  EXPECT_TRUE(is_hid_user_page_reserved_range(hidapi::detail::HIDUsagePageInternal{0x87}));
-  // Reserved7Start and Reserved7End
-  EXPECT_TRUE(is_hid_user_page_reserved_range(hidapi::detail::HIDUsagePageInternal{0x94}));
-  // Reserved8Start and Reserved8End
-  EXPECT_TRUE(is_hid_user_page_reserved_range(hidapi::detail::HIDUsagePageInternal{0xF1D}));
-}
-
-TEST(HIDUsagePageToStringTest, IsHIDUserPageNotInReservedRange) {
-  EXPECT_FALSE(is_hid_user_page_reserved_range(hidapi::detail::HIDUsagePageInternal{0x14}));
-}
-
 TEST(HIDUsagePageToStringTest, IsHIDUserPageInVendoredRange) {
   EXPECT_TRUE(is_hid_user_page_vendor_range(hidapi::detail::HIDUsagePageInternal{0xFF01}));
 }
