@@ -35,8 +35,8 @@ class HIDReport : private hidapi::detail::HIDReportInternal {
   std::strong_ordering operator<=>(HIDReport const& rhs) const = default;
 
   using hidapi::detail::HIDReportInternal::buffer;
-  using hidapi::detail::HIDReportInternal::report;
   using hidapi::detail::HIDReportInternal::reportData;
+  using hidapi::detail::HIDReportInternal::reportId;
   using hidapi::detail::HIDReportInternal::setReport;
 };
 
@@ -66,7 +66,7 @@ template <>
 struct formatter<hidapi::HIDReport> : formatter<string_view> {
   template <class FormatContext>
   typename FormatContext::iterator format(hidapi::HIDReport& report, FormatContext& ctx) const {
-    return format_to(ctx.out(), "HIDReport(report_id: {}, reportData: {})", report.report(), report.reportData());
+    return format_to(ctx.out(), "HIDReport(report_id: {}, reportData: {})", report.reportId(), report.reportData());
   }
 };
 
