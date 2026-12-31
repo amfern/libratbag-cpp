@@ -1,10 +1,13 @@
 #include "hidapi/device_info.hpp"
 
+#include <cassert>
 #include <codecvt>
+#include <cstddef>
 #include <format>
 #include <ostream>
 #include <stdexcept>
 #include <string_view>
+#include <algorithm>
 
 namespace hidapi {
 
@@ -22,7 +25,8 @@ std::ostream& operator<<(std::ostream& os, DeviceID const& di) {
 }
 
 std::string HIDAPIString::toString() const {
-  std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+  // TODO: remove deprecated wstring_convert
+  std::wstring_convert<std::codecvt_utf8<wchar_t>> converter; // NOLINT(clang-diagnostic-deprecated-declarations)
   return converter.to_bytes(data());
 };
 
@@ -46,7 +50,20 @@ HIDDeviceInfoList HIDDeviceInfo::enumerate_hid_devices(DeviceID deviceID) {
   HIDDeviceInfoList deviceInfos;
 
   while (cur_dev) {
-    deviceInfos.emplace_back(HIDDeviceInfo(cur_dev));
+    HIDDeviceInfo new_info{cur_dev};
+    // TODO: add test for duplicate devices
+    if (auto found_info = std::ranges::find(deviceInfos, new_info.path(), &hidapi::HIDDeviceInfo::path);
+        found_info != deviceInfos.end()) {
+      // an DeviceInfo of the same path already exists, means it's same device but additional usage_page,usage
+      // TODO(ask): maybe i should warn and continue instead of crashing
+      
+      assert("Same path, has different DeviceIDs" && found_info->device_id() == new_info.device_id() );
+      assert("Same path, has different serial" && found_info->serial_number() == new_info.serial_number());
+
+      found_info->usage_pages_.push_back(HIDUsagePage{new_info.device_info_->usage_page});
+    } else {
+      deviceInfos.emplace_back(std::move(new_info));
+    }
     cur_dev = cur_dev->next;
   }
 
@@ -66,7 +83,9 @@ HIDDeviceInfo::HIDDeviceInfo(hid_device_info* device_info)
       device_id_(DeviceID{device_info_->vendor_id, device_info_->product_id}),
       serial_number_(device_info_->serial_number),
       manufacturer_string_(device_info_->manufacturer_string),
-      product_string_(device_info_->product_string) {}
+      product_string_(device_info_->product_string) {
+  usage_pages_.push_back(HIDUsagePage{device_info_->usage_page});
+}
 
 HIDDeviceInfo::~HIDDeviceInfo() {
   if (isValid()) {
@@ -86,7 +105,8 @@ HIDDeviceInfo::HIDDeviceInfo(HIDDeviceInfo&& other) noexcept
       device_id_(std::exchange(other.device_id_, DeviceID{0, 0})),
       serial_number_(std::exchange(other.serial_number_, HIDAPIString{})),
       manufacturer_string_(std::exchange(other.manufacturer_string_, HIDAPIString{})),
-      product_string_(std::exchange(other.product_string_, HIDAPIString{})) {}
+      product_string_(std::exchange(other.product_string_, HIDAPIString{})),
+      usage_pages_(std::exchange(other.usage_pages_, HIDUsagePageList{})) {}
 
 // move operator
 HIDDeviceInfo& HIDDeviceInfo::operator=(HIDDeviceInfo&& rhs) noexcept {
@@ -105,6 +125,7 @@ HIDDeviceInfo& HIDDeviceInfo::operator=(HIDDeviceInfo&& rhs) noexcept {
   this->serial_number_ = std::exchange(rhs.serial_number_, HIDAPIString{});
   this->manufacturer_string_ = std::exchange(rhs.manufacturer_string_, HIDAPIString{});
   this->product_string_ = std::exchange(rhs.product_string_, HIDAPIString{});
+  this->usage_pages_ = std::exchange(rhs.usage_pages_, HIDUsagePageList{});
 
   return *this;
 }
@@ -146,9 +167,14 @@ HIDAPIString HIDDeviceInfo::product_string() const {
   return product_string_;
 }
 
-HIDUsagePage HIDDeviceInfo::usage_page() const {
+// HIDUsagePage HIDDeviceInfo::usage_page() const {
+//   assert("called on moved-from object" && isValid());
+//   return HIDUsagePage{device_info_->usage_page};
+// }
+
+std::span<const HIDUsagePage> HIDDeviceInfo::usage_pages() const {
   assert("called on moved-from object" && isValid());
-  return HIDUsagePage{device_info_->usage_page};
+  return std::span{usage_pages_};
 }
 
 Usage HIDDeviceInfo::usage() const {
