@@ -4,10 +4,10 @@
 #include <iostream>
 
 // using ratbag::lib::Device;
-using hidapi::HIDDeviceInfo;
+using hidapi::DeviceInfo;
 
 int main() {
-  auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
+  auto deviceInfos = DeviceInfo::enumerate_hid_devices();
   std::println("List of HID devices");
 
   for (auto& info : deviceInfos) {

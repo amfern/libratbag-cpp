@@ -1,12 +1,12 @@
 load("@rules_cc//cc:defs.bzl", "cc_test")
 
 cc_test(
-    name = "hid_report_success",
+    name = "report_success",
     srcs = [
-        "test_hid_report_success.cpp",
+        "test_report_success.cpp",
     ],
     deps = [
-        "//hidapi:hid_report",
+        "//hidapi:report",
         "@googletest//:gtest_main",
     ],
 )

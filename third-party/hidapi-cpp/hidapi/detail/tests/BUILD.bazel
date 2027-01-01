@@ -3,10 +3,10 @@ load("@rules_cc//cc:defs.bzl", "cc_test")
 cc_test(
     name = "bus_type_to_string",
     srcs = [
-        "test_hid_bus_type_internal.cpp",
+        "test_bus_type_internal.cpp",
     ],
     deps = [
-        "//hidapi/detail:hid_bus_type_internal",
+        "//hidapi/detail:bus_type_internal",
         "@googletest//:gtest_main",
     ],
 )
@@ -14,21 +14,21 @@ cc_test(
 cc_test(
     name = "usage_page_to_string",
     srcs = [
-        "test_hid_usage_page_internal.cpp",
+        "test_usage_page_internal.cpp",
     ],
     deps = [
-        "//hidapi/detail:hid_usage_page_internal",
+        "//hidapi/detail:usage_page_internal",
         "@googletest//:gtest_main",
     ],
 )
 
 cc_test(
-    name = "hid_report_internal",
+    name = "report_internal",
     srcs = [
-        "test_hid_report_internal.cpp",
+        "test_report_internal.cpp",
     ],
     deps = [
-        "//hidapi/detail:hid_report_internal",
+        "//hidapi/detail:report_internal",
         "@googletest//:gtest_main",
     ],
 )

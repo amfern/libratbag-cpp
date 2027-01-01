@@ -2,7 +2,7 @@
 
 // prefer header include with full prefix, long explicit paths
 #include "hidapi/device_info.hpp"
-#include "hidapi/hid_report.hpp"
+#include "hidapi/report.hpp"
 
 // C headers after project specific ones before c++ std one, and just use IWYU
 // to lint it all
@@ -19,13 +19,13 @@ namespace hidapi {
 
 using ReadTimeoutMilli = std::chrono::duration<uint64_t, std::milli>;
 
-class HIDDevice {
+class Device {
  public:
   // TODO: inside this function i will call std::move(device_info).
   //            Which can caught the user off guard, because the device_info
-  //            moved. So is it good to explicity ask for rvalue(HIDDeviceInfo
-  //            &&device_info)? or should i use "static HIDDevice
-  //            popen(HIDDeviceInfo device_info) {"
+  //            moved. So is it good to explicity ask for rvalue(DeviceInfo
+  //            &&device_info)? or should i use "static Device
+  //            popen(DeviceInfo device_info) {"
   // TODO: return const & is okay, but never return const because it will lead
   // to wierd things and copy constructor to be called.
   // TODO: read
@@ -37,26 +37,26 @@ class HIDDevice {
   //            But how would a downstream user be abel to mock function with template?
   //            altough i can just mock the hid_open_path
   template <typename T>
-  static HIDDevice open(T device_info) {
+  static Device open(T device_info) {
     hid_device* handle = hid_open_path(device_info.path().data());
     if (handle == nullptr) {
       HIDAPIString err(hid_error(nullptr));
       throw std::runtime_error(err.toString());
     }
 
-    return HIDDevice(handle, std::forward<T>(device_info));
+    return Device(handle, std::forward<T>(device_info));
   };
 
-  HIDDevice(HIDDevice const& other) = delete;           // copy constructor
-  HIDDevice(HIDDevice&& other) noexcept;                // move constructor
-  HIDDevice& operator=(HIDDevice const& rhs) = delete;  // copy operator
-  HIDDevice& operator=(HIDDevice&& rhs) noexcept;       // move operator
+  Device(Device const& other) = delete;           // copy constructor
+  Device(Device&& other) noexcept;                // move constructor
+  Device& operator=(Device const& rhs) = delete;  // copy operator
+  Device& operator=(Device&& rhs) noexcept;       // move operator
 
-  ~HIDDevice();  // destructor
+  ~Device();  // destructor
 
   bool isValid() const;
 
-  HIDDeviceInfo& deviceInfo();
+  DeviceInfo& deviceInfo();
 
   // - read max_length
   // - read untile timeout is reached
@@ -66,17 +66,19 @@ class HIDDevice {
   // return: on success the returned buffer will have the capacity of max_length while size will be exactly the amount
   // bytes returned from hid device. Consider using shrink_to_fit() to reduce the buf size
   // on failure empty optional will be retruned
-  std::optional<HIDBuffer> read(std::size_t max_length = 100, ReadTimeoutMilli timeout = ReadTimeoutMilli{100});
-  void write(HIDBuffer const& buf);
+  std::optional<HIDData> read(std::size_t max_length = 100, ReadTimeoutMilli timeout = ReadTimeoutMilli{100});
+  void write(HIDData const& buf);
+  void write(HIDDataViewConst buf);
 
-  std::optional<HIDReport> receive_feature_report(ReportID report_id, std::size_t length = 100);
-  void send_feature_report(HIDReport& report);
+
+  std::optional<Report> receive_feature_report(ReportID report_id, std::size_t length = 100);
+  void send_feature_report(Report& report);
 
  private:
-  explicit HIDDevice(hid_device* handle, HIDDeviceInfo device_info);
+  explicit Device(hid_device* handle, DeviceInfo device_info);
 
   hid_device* handle_;
-  HIDDeviceInfo device_info_;
+  DeviceInfo device_info_;
 };
 
 }  // namespace hidapi

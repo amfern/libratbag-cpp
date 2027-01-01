@@ -9,8 +9,8 @@
 #include <ranges>
 
 TEST(DeviceTestSuit, DeviceFailedRead) {
-  auto deviceInfos = hidapi::HIDDeviceInfo::enumerate_hid_devices();
-  auto device = hidapi::HIDDevice::open(std::move(deviceInfos[0]));
+  auto deviceInfos = hidapi::DeviceInfo::enumerate_hid_devices();
+  auto device = hidapi::Device::open(std::move(deviceInfos[0]));
 
   auto buf = device.read(64);
 

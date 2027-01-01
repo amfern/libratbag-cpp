@@ -4,7 +4,7 @@
 // consumption
 #include "hidapi/device.hpp"
 #include "hidapi/device_info.hpp"
-#include "hidapi/hid_report.hpp"
+#include "hidapi/report.hpp"
 
 // C++26 can do it automatically with C++ modules
 // Module is a separate translation unit

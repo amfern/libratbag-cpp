@@ -10,17 +10,17 @@
 
 class DeviceTestSuit : public ::testing::Test {
  protected:
-  std::shared_ptr<hidapi::HIDDevice> device_ptr;
+  std::shared_ptr<hidapi::Device> device_ptr;
 
   DeviceTestSuit() {
     // TODO: just do a get mock device, and work on that.
-    auto deviceInfos = hidapi::HIDDeviceInfo::enumerate_hid_devices();
-    device_ptr = std::make_shared<hidapi::HIDDevice>(hidapi::HIDDevice::open(std::move(deviceInfos[0])));
+    auto deviceInfos = hidapi::DeviceInfo::enumerate_hid_devices();
+    device_ptr = std::make_shared<hidapi::Device>(hidapi::Device::open(std::move(deviceInfos[0])));
   }
 };
 
 TEST_F(DeviceTestSuit, DeviceFailedWrite) {
-  hidapi::HIDBuffer buf(64);
+  hidapi::HIDData buf(64);
 
   try {
     device_ptr->write(buf);
@@ -49,7 +49,7 @@ TEST_F(DeviceTestSuit, DeviceFailedRead) {
 
 TEST_F(DeviceTestSuit, DeviceReportFailedSend) {
   try {
-    hidapi::HIDReport report(hidapi::ReportID{0x77}, std::size_t{0});
+    hidapi::Report report(hidapi::ReportID{0x77}, std::size_t{0});
     device_ptr->send_feature_report(report);
     FAIL() << "Expected std::runtime_error was not thrown";
   } catch (std::runtime_error const& err) {
@@ -69,7 +69,7 @@ TEST_F(DeviceTestSuit, DeviceReportRead) {
 
     FAIL() << "Expected std::runtime_error was not thrown";
   } catch (std::runtime_error const& err) {
-    EXPECT_STREQ("HIDReport receive error: Zero buffer/length", err.what());
+    EXPECT_STREQ("Report receive error: Zero buffer/length", err.what());
   } catch (...) {
     FAIL() << "Expected std::runtime_error, but a different exception was thrown";
   }

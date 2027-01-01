@@ -8,7 +8,7 @@
 
 namespace hidapi::detail {
 
-enum class HidBusTypeInternal : std::underlying_type_t<hid_bus_type> {
+enum class BusTypeInternal : std::underlying_type_t<hid_bus_type> {
   Unknown = HID_API_BUS_UNKNOWN,
   // USB bus
   //   Specifications:
@@ -33,42 +33,42 @@ enum class HidBusTypeInternal : std::underlying_type_t<hid_bus_type> {
 // all enum classes are acounted for and prevent future situation where new enum
 // is added. in C++26 we would be able to use reflection to acheive same
 // validation instead
-inline constexpr HidBusTypeInternal c_hid_bus_type_to_HidBusType(hid_bus_type type) {
+inline constexpr BusTypeInternal c_hid_bus_type_to_HidBusType(hid_bus_type type) {
   switch (type) {
     case HID_API_BUS_UNKNOWN:
-      return HidBusTypeInternal::Unknown;
+      return BusTypeInternal::Unknown;
     case HID_API_BUS_USB:
-      return HidBusTypeInternal::USB;
+      return BusTypeInternal::USB;
     case HID_API_BUS_BLUETOOTH:
-      return HidBusTypeInternal::Bluetooth;
+      return BusTypeInternal::Bluetooth;
     case HID_API_BUS_I2C:
-      return HidBusTypeInternal::I2C;
+      return BusTypeInternal::I2C;
     case HID_API_BUS_SPI:
-      return HidBusTypeInternal::SPI;
+      return BusTypeInternal::SPI;
   }
 
   assert(false && "shouldn't reach here, the hid_bus_type has changed");
 
-  return HidBusTypeInternal::Unknown;
+  return BusTypeInternal::Unknown;
 }
 
 // with c++26 we can use reflections instead of manual switch case
 // helper function to convery bus_type_to_string, a function that is hidden from
 // API user, but used internally during std::format
-inline constexpr std::string_view bus_type_to_string(HidBusTypeInternal bus_type) {
+inline constexpr std::string_view bus_type_to_string(BusTypeInternal bus_type) {
   switch (bus_type) {
-    case HidBusTypeInternal::Unknown:
+    case BusTypeInternal::Unknown:
       return std::string_view("Unknown");
-    case HidBusTypeInternal::USB:
+    case BusTypeInternal::USB:
       return std::string_view("USB");
       break;
-    case HidBusTypeInternal::Bluetooth:
+    case BusTypeInternal::Bluetooth:
       return std::string_view("Bluetooth");
       break;
-    case HidBusTypeInternal::I2C:
+    case BusTypeInternal::I2C:
       return std::string_view("I2C");
       break;
-    case HidBusTypeInternal::SPI:
+    case BusTypeInternal::SPI:
       return std::string_view("SPI");
       break;
   }
@@ -81,10 +81,10 @@ inline constexpr std::string_view bus_type_to_string(HidBusTypeInternal bus_type
 namespace std {
 
 template <>
-struct formatter<hidapi::detail::HidBusTypeInternal> : formatter<string_view> {
+struct formatter<hidapi::detail::BusTypeInternal> : formatter<string_view> {
   template <class FormatContext>
   typename FormatContext::iterator
-  format(hidapi::detail::HidBusTypeInternal const& bus_type, FormatContext& ctx) const {
+  format(hidapi::detail::BusTypeInternal const& bus_type, FormatContext& ctx) const {
     auto name = hidapi::detail::bus_type_to_string(bus_type);
     return format_to(ctx.out(), "{}", name);
   }

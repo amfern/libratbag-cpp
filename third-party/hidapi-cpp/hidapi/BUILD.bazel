@@ -1,13 +1,13 @@
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
 cc_library(
-    name = "hid_report",
+    name = "report",
     hdrs = [
-        "hid_report.hpp",
+        "report.hpp",
     ],
     visibility = ["//hidapi:__subpackages__"],
     deps = [
-        "//hidapi/detail:hid_report_internal",
+        "//hidapi/detail:report_internal",
         "@hidapi//:headers",
     ],
 )
@@ -29,8 +29,8 @@ cc_library(
         "//tests:__subpackages__",
     ],
     deps = [
-        "//hidapi/detail:hid_bus_type_internal",
-        "//hidapi/detail:hid_usage_page_internal",
+        "//hidapi/detail:bus_type_internal",
+        "//hidapi/detail:usage_page_internal",
         "@hidapi//:headers",
     ],
 )
@@ -53,7 +53,7 @@ cc_library(
     ],
     deps = [
         ":device_info",
-        ":hid_report",
+        ":report",
         "@hidapi//:headers",
     ],
 )
@@ -67,7 +67,7 @@ cc_library(
     deps = [
         ":device",
         ":device_info",
-        ":hid_report",
+        ":report",
         "@hidapi",
     ],
 )
