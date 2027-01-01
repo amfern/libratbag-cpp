@@ -1,8 +1,8 @@
 #include "hidapi/detail/hid_usage_page_internal.hpp"
 
+#include <span>
 #include <utility>
 #include <vector>
-#include <span>
 
 namespace hidapi {
 
@@ -26,7 +26,7 @@ class HIDUsage {
 };
 
 using HIDUsageList = std::vector<hidapi::HIDUsage>;
-using HIDUsageListView = std::span<const hidapi::HIDUsage>;
+using HIDUsageListView = std::span<hidapi::HIDUsage const>;
 
 }  // namespace hidapi
 

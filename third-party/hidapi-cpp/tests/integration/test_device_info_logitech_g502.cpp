@@ -69,7 +69,8 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
         "DeviceInfo\\(path: /dev/hidraw\\d+, deviceId: DeviceID\\(vid: 0x046d, pid: 0xc332\\), serial_number: "
         "0E\\d{{10}}, release_number: 0x\\d+, manufacturer_string: Logitech, product_string = Gaming Mouse G502, "
         "usages = \\[HIDUsage\\(page: {}, usage: {:#06x}\\)\\], interface_number = \\d, bus_type = USB\\)",
-        usage.page(), usage.usage_id()
+        usage.page(),
+        usage.usage_id()
     );
 
     auto g502_to_string = std::format("{}", info);
