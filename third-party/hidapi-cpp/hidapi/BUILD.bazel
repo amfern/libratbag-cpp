@@ -16,11 +16,11 @@ cc_library(
 
 cc_library(
     name = "usage",
+    srcs = [
+        "usage/usage.cpp",
+    ],
     hdrs = [
         "usage.hpp",
-    ],
-    srcs = [
-        "usage/usage.cpp"  
     ],
     visibility = ["//hidapi:__subpackages__"],
     deps = [

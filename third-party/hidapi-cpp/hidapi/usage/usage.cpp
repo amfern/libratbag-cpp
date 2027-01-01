@@ -2,13 +2,9 @@
 
 namespace hidapi {
 
-HIDUsagePage HIDUsagePageUsage::page() const {
-  return page_;
-}
+HIDUsagePage HIDUsagePageUsage::page() const { return page_; }
 
-HIDUsage HIDUsagePageUsage::usage() const {
-  return usage_;
-}
+HIDUsage HIDUsagePageUsage::usage() const { return usage_; }
 
 HIDUsagePageUsage::HIDUsagePageUsage(HIDUsagePage page, HIDUsage usage)
     : page_(page),

@@ -156,7 +156,7 @@ HIDAPIString DeviceInfo::product_string() const {
 //   return HIDUsagePage{device_info_->usage_page};
 // }
 
-std::span<const HIDUsagePageUsage> HIDDeviceInfo::usages() const {
+std::span<HIDUsagePageUsage const> HIDDeviceInfo::usages() const {
   assert("called on moved-from object" && isValid());
   return std::span{usages_};
 }

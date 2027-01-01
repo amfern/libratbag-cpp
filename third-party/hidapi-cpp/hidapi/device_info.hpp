@@ -4,9 +4,9 @@
 #include "hidapi/usage.hpp"
 
 #include <cstdint>
+#include <span>
 #include <string_view>
 #include <vector>
-#include <span>
 
 namespace hidapi {
 
@@ -107,7 +107,7 @@ class DeviceInfo {
           (Windows/Mac/hidraw only) */
 
   // TODO(ask): should i use "const &auto" or std::span<> to return an view to the std::vector object
-  std::span<const HIDUsagePageUsage> usages() const;
+  std::span<HIDUsagePageUsage const> usages() const;
   /** Usage for this Device/Interface
           (Windows/Mac/hidraw only) */
 
