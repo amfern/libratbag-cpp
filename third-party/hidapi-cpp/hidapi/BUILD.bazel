@@ -13,6 +13,20 @@ cc_library(
 )
 
 cc_library(
+    name = "usage",
+    hdrs = [
+        "usage.hpp",
+    ],
+    srcs = [
+        "usage/usage.cpp"  
+    ],
+    visibility = ["//hidapi:__subpackages__"],
+    deps = [
+        "//hidapi/detail:hid_usage_page_internal",
+    ],
+)
+
+cc_library(
     name = "device_info",
     srcs = [
         "device_info/device_info.cpp",
@@ -30,7 +44,7 @@ cc_library(
     ],
     deps = [
         "//hidapi/detail:bus_type_internal",
-        "//hidapi/detail:usage_page_internal",
+        ":usage",
         "@hidapi//:headers",
     ],
 )
