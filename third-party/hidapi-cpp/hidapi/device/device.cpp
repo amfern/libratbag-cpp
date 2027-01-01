@@ -79,8 +79,6 @@ std::optional<HIDData> Device::read(std::size_t max_length, ReadTimeoutMilli tim
 
 void Device::write(HIDData const& buf) { write(HIDDataViewConst{buf}); }
 
-// TODO: I would like to be able to give std::span(), so perhaps the write should accept a span instead?
-//       add test for that
 void Device::write(HIDDataViewConst buf) {
   assert("called on moved-from object" && isValid());
 

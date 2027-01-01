@@ -40,6 +40,12 @@ TEST_F(DeviceTestSuit, DeviceWrite) {
   device_ptr->write(buf);
 }
 
+TEST_F(DeviceTestSuit, DeviceWriteFromSpan) {
+  hidapi::HIDData buf(64);
+
+  device_ptr->write(hidapi::detail::HIDDataView{buf});
+}
+
 TEST_F(DeviceTestSuit, DeviceRead) {
   auto buf = device_ptr->read(64);
 
