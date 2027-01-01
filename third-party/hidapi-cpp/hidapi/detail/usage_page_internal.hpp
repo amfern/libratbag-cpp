@@ -224,8 +224,7 @@ namespace std {
 template <>
 struct formatter<hidapi::detail::UsagePageInternal> : formatter<string_view> {
   template <class FormatContext>
-  typename FormatContext::iterator
-  format(hidapi::detail::UsagePageInternal const& bus_type, FormatContext& ctx) const {
+  typename FormatContext::iterator format(hidapi::detail::UsagePageInternal const& bus_type, FormatContext& ctx) const {
     auto name = hidapi::detail::hid_user_page_to_string(bus_type);
     return format_to(ctx.out(), "{}", name);
   }

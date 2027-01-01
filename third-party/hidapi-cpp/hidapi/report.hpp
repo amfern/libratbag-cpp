@@ -35,8 +35,8 @@ class Report : private hidapi::detail::ReportInternal {
   bool operator==(Report const& rhs) const = default;
   std::strong_ordering operator<=>(Report const& rhs) const = default;
 
-  using hidapi::detail::ReportInternal::reportID;
   using hidapi::detail::ReportInternal::reportData;
+  using hidapi::detail::ReportInternal::reportID;
   using hidapi::detail::ReportInternal::setReport;
 };
 

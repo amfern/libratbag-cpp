@@ -70,7 +70,6 @@ class Device {
   void write(HIDData const& buf);
   void write(HIDDataViewConst buf);
 
-
   std::optional<Report> receive_feature_report(ReportID report_id, std::size_t length = 100);
   void send_feature_report(Report& report);
 

@@ -7,7 +7,7 @@ namespace hidapi::detail {
 
 using HIDData = std::vector<std::byte>;
 using HIDDataView = std::span<std::byte>;
-using HIDDataViewConst = std::span<const std::byte>;
+using HIDDataViewConst = std::span<std::byte const>;
 using ReportID = std::byte;
 
 // if based class was empty type, inhereting it would have saved data, but here

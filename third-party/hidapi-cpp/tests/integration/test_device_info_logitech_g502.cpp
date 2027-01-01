@@ -10,8 +10,8 @@
 #include <regex>
 #include <stdexcept>
 
-using hidapi::DeviceID;
 using hidapi::BusType;
+using hidapi::DeviceID;
 using hidapi::DeviceInfo;
 
 static constexpr hidapi::VendorID G502_VID = 0x046d;

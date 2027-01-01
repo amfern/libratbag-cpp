@@ -58,7 +58,7 @@ std::optional<HIDData> Device::read(std::size_t max_length, ReadTimeoutMilli tim
 
   HIDData buf(max_length);
 
-  auto *buf_ptr = reinterpret_cast<unsigned char*>(buf.data());
+  auto* buf_ptr = reinterpret_cast<unsigned char*>(buf.data());
 
   // Read requested state
   auto bytes_read = hid_read_timeout(handle_, buf_ptr, buf.size(), static_cast<int>(timeout.count()));
@@ -77,16 +77,14 @@ std::optional<HIDData> Device::read(std::size_t max_length, ReadTimeoutMilli tim
   return buf;
 }
 
-void Device::write(HIDData const& buf) {
-  write(HIDDataViewConst{buf});
-}
+void Device::write(HIDData const& buf) { write(HIDDataViewConst{buf}); }
 
 // TODO: I would like to be able to give std::span(), so perhaps the write should accept a span instead?
 //       add test for that
 void Device::write(HIDDataViewConst buf) {
   assert("called on moved-from object" && isValid());
 
-  auto *buf_ptr = reinterpret_cast<unsigned char const*>(buf.data());
+  auto* buf_ptr = reinterpret_cast<unsigned char const*>(buf.data());
   auto bytes_written = hid_write(handle_, buf_ptr, buf.size());
 
   if (bytes_written == buf.size()) {
@@ -111,7 +109,7 @@ std::optional<Report> Device::receive_feature_report(ReportID report_id, std::si
 
   Report report(report_id, length);
 
-  auto *buf_ptr = reinterpret_cast<unsigned char*>(report.data());
+  auto* buf_ptr = reinterpret_cast<unsigned char*>(report.data());
   auto bytes_read = hid_get_feature_report(handle_, buf_ptr, report.size());
 
   if (bytes_read == -1) {
@@ -125,7 +123,7 @@ std::optional<Report> Device::receive_feature_report(ReportID report_id, std::si
 void Device::send_feature_report(Report& report) {
   assert("called on moved-from object" && isValid());
 
-  auto *buf_ptr = reinterpret_cast<unsigned char*>(report.data());
+  auto* buf_ptr = reinterpret_cast<unsigned char*>(report.data());
   auto bytes_written = hid_send_feature_report(handle_, buf_ptr, report.size());
   if (bytes_written == report.size()) {
     return;

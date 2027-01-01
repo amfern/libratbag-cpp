@@ -72,7 +72,7 @@ TEST_F(DeviceTestSuit, DeviceReportSend) {
 TEST_F(DeviceTestSuit, DeviceReportRead) {
   auto report_received = device_ptr->receive_feature_report(hidapi::ReportID{0x77}, std::size_t{16});
 
-  ASSERT_TRUE(report_received.has_value()); 
+  ASSERT_TRUE(report_received.has_value());
 
   hidapi::Report expected_report(
       hidapi::ReportID{0x77},
