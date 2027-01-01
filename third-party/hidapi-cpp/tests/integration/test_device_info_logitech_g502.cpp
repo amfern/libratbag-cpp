@@ -37,20 +37,19 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
   // Single USB can identify as multiple hid devices
   ASSERT_EQ(deviceInfos.size(), 6);
 
-  std::array<hidapi::UsagePage, 6> expectedUsagePages{
-      hidapi::UsagePage::GenericDesktopPage,
-      hidapi::UsagePage::GenericDesktopPage,
-      hidapi::UsagePage::ConsumerPage,
-      hidapi::UsagePage::GenericDesktopPage,
-      hidapi::UsagePage::VendorDefinedStart,
-      hidapi::UsagePage::VendorDefinedStart
-  };
   // TODO(ask): Usage enum changes based on the usagePage enum, they are connected.
   //            What would the better way to represent such relationship.
-  std::array<hidapi::Usage, 6> usages{0x02, 0x06, 0x01, 0x80, 0x01, 0x02};
+  std::array<hidapi::HIDUsage, 6> usages{
+      hidapi::HIDUsage{HIDUsagePage::GenericDesktopPage, 0x02},
+      hidapi::HIDUsage{HIDUsagePage::GenericDesktopPage, 0x06},
+      hidapi::HIDUsage{HIDUsagePage::ConsumerPage, 0x01},
+      hidapi::HIDUsage{HIDUsagePage::GenericDesktopPage, 0x80},
+      hidapi::HIDUsage{HIDUsagePage::VendorDefinedStart, 0x01},
+      hidapi::HIDUsage{HIDUsagePage::VendorDefinedStart, 0x02},
+  };
 
   // C++23 structured binding with zip view
-  for (auto&& [info, usagePage, usage] : std::views::zip(deviceInfos, expectedUsagePages, usages)) {
+  for (auto&& [info, usage] : std::views::zip(deviceInfos, usages)) {
     EXPECT_TRUE(
         std::regex_match(info.path().begin(), info.path().end(), std::regex("/dev/hidraw\\d+"))
     );  // /dev/hidraw0
@@ -62,17 +61,15 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
     ASSERT_GT(info.release_number(), 0x100);  // eg: my mouse release is 0x301
     ASSERT_EQ(info.manufacturer_string().toString(), "Logitech");
     ASSERT_EQ(info.product_string().toString(), "Gaming Mouse G502");
-    ASSERT_EQ(info.usage_page(), usagePage);  // eg. 0x01 means (mouse, keyboard)??
-    ASSERT_EQ(info.usage(), usage);
+    ASSERT_EQ(info.usages()[0], usage);
     ASSERT_GE(info.interface_number(), 0);
     ASSERT_EQ(info.bus_type(), BusType::USB);
 
     std::string regex_fmt = std::format(
         "DeviceInfo\\(path: /dev/hidraw\\d+, deviceId: DeviceID\\(vid: 0x046d, pid: 0xc332\\), serial_number: "
         "0E\\d{{10}}, release_number: 0x\\d+, manufacturer_string: Logitech, product_string = Gaming Mouse G502, "
-        "usage_page = {}, usage = {:#04x}, interface_number = \\d, bus_type = USB\\)",
-        usagePage,
-        usage
+        "usages = \\[HIDUsage\\(page: {}, usage: {:#06x}\\)\\], interface_number = \\d, bus_type = USB\\)",
+        usage.page(), usage.usage_id()
     );
 
     auto g502_to_string = std::format("{}", info);

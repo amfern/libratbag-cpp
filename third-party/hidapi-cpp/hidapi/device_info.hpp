@@ -107,7 +107,7 @@ class DeviceInfo {
           (Windows/Mac/hidraw only) */
 
   // TODO(ask): should i use "const &auto" or std::span<> to return an view to the std::vector object
-  std::span<HIDUsagePageUsage const> usages() const;
+  std::span<HIDUsage const> usages() const;
   /** Usage for this Device/Interface
           (Windows/Mac/hidraw only) */
 
@@ -125,7 +125,7 @@ class DeviceInfo {
   HIDAPIString serial_number_;
   HIDAPIString manufacturer_string_;
   HIDAPIString product_string_;
-  HIDUsagePageUsageList usages_;
+  HIDUsageList usages_;
 };
 
 }  // namespace hidapi

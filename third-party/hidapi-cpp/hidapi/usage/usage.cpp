@@ -2,12 +2,12 @@
 
 namespace hidapi {
 
-HIDUsagePage HIDUsagePageUsage::page() const { return page_; }
+HIDUsagePage HIDUsage::page() const { return page_; }
 
-HIDUsage HIDUsagePageUsage::usage() const { return usage_; }
+HIDUsageID HIDUsage::usage_id() const { return usage_id_; }
 
-HIDUsagePageUsage::HIDUsagePageUsage(HIDUsagePage page, HIDUsage usage)
+HIDUsage::HIDUsage(HIDUsagePage page, HIDUsageID usage_id)
     : page_(page),
-      usage_(usage) {}
+      usage_id_(usage_id) {}
 
 }  // namespace hidapi
