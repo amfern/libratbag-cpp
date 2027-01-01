@@ -35,8 +35,8 @@ struct formatter<hidapi::HIDUsagePageUsage> : formatter<string_view> {
   auto format(hidapi::HIDUsagePageUsage const& usage, auto& ctx) const {
     return format_to(
         ctx.out(),
-        "HIDUsagePageUsage(page: {:#06x}, usage: {:#06x})",
-        std::to_underlying(usage.page()),
+        "HIDUsagePageUsage(page: {}, usage: {:#06x})",
+        usage.page(),
         usage.usage()
     );
   }

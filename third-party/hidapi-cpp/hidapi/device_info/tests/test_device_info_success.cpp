@@ -114,6 +114,6 @@ TEST(DeviceInfoTest, CanPrintFormat) {
       "DeviceInfo(path: /mock/path, deviceId: DeviceID(vid: 0x1234, pid: "
       "0x4321), serial_number: serial number, release_number: 0x001, "
       "manufacturer_string: mock manufacturer, product_string = mock product, "
-      "usages = [HIDUsagePageUsage(page: 0x0002, usage: 0x0003)], interface_number = 4, bus_type = SPI)"
+      "usages = [HIDUsagePageUsage(page: SimulationControlsPage, usage: 0x0003)], interface_number = 4, bus_type = SPI)"
   );
 }
