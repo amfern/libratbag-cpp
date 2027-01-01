@@ -1,5 +1,7 @@
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
+# TODO: decide if we are going to prefix files with hid or not.
+#       I think not
 cc_library(
     name = "report",
     hdrs = [
