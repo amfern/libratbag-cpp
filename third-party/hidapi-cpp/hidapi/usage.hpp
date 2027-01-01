@@ -16,6 +16,8 @@ public:
 
   HIDUsagePage page() const;
   HIDUsage usage() const;
+
+  bool operator==(HIDUsagePageUsage const&) const = default;
 private:
   HIDUsagePage page_;
   HIDUsage usage_;
