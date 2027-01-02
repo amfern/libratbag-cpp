@@ -5,9 +5,9 @@
 #include <algorithm>
 #include <codecvt>
 
-using hidapi::HidBusType;
-using hidapi::HIDDeviceInfo;
-using hidapi::HIDUsagePage;
+using hidapi::BusType;
+using hidapi::DeviceInfo;
+using hidapi::UsagePage;
 
 // 1. Define the test fixture class
 class DeviceInfoTestSuit : public ::testing::Test {
@@ -30,16 +30,16 @@ TEST_F(DeviceInfoTestSuit, EnumarateDevicesCompareToHidAPI) {
     GTEST_SKIP() << "Skipping this test due no HID devices found in the system, requires atleast one HID device";
   }
 
-  auto deviceInfos = HIDDeviceInfo::enumerate_hid_devices();
+  auto deviceInfos = DeviceInfo::enumerate_hid_devices();
 
   for (auto& info : deviceInfos) {
     if (cur_dev == nullptr) {
-      FAIL() << "HIDDeviceInfo::enumerate_hid_devices returned more elements "
+      FAIL() << "DeviceInfo::enumerate_hid_devices returned more elements "
                 "than returned by hid_enumurate";
     }
 
-    HidBusType bus_type = static_cast<HidBusType>(cur_dev->bus_type);
-    HIDUsagePage usage_page = static_cast<HIDUsagePage>(cur_dev->usage_page);
+    BusType bus_type = static_cast<BusType>(cur_dev->bus_type);
+    UsagePage usage_page = static_cast<UsagePage>(cur_dev->usage_page);
     ASSERT_EQ(info.path(), cur_dev->path);
     ASSERT_EQ(info.device_id().vid(), cur_dev->vendor_id);
     ASSERT_EQ(info.device_id().pid(), cur_dev->product_id);
@@ -58,7 +58,7 @@ TEST_F(DeviceInfoTestSuit, EnumarateDevicesCompareToHidAPI) {
     std::string product_string_utf8 = converter.to_bytes(cur_dev->product_string);
 
     std::string hid_device_info_string = std::format(
-        "HIDDeviceInfo(path: {}, deviceId: DeviceID(vid: {:#06x}, pid: "
+        "DeviceInfo(path: {}, deviceId: DeviceID(vid: {:#06x}, pid: "
         "{:#06x}), serial_number: {}, release_number: {:#05x}, manufacturer_string: "
         "{}, "
         "product_string = {}, usage_page = {}, usage = {:#04x}, "
@@ -82,7 +82,7 @@ TEST_F(DeviceInfoTestSuit, EnumarateDevicesCompareToHidAPI) {
   }
 
   if (cur_dev != nullptr) {
-    FAIL() << "HIDDeviceInfo::enumerate_hid_devices returned less elements "
+    FAIL() << "DeviceInfo::enumerate_hid_devices returned less elements "
               "than returned by hid_enumurate";
   }
 }

@@ -14,23 +14,23 @@
 
 namespace hidapi {
 
-HIDDevice::HIDDevice(hid_device* handle, HIDDeviceInfo device_info)
+Device::Device(hid_device* handle, DeviceInfo device_info)
     : handle_(handle),
       device_info_(std::move(device_info)) {}
 
-HIDDevice::~HIDDevice() {
+Device::~Device() {
   if (isValid()) {
     hid_close(handle_);
   }
 }
 
 // move constructor
-HIDDevice::HIDDevice(HIDDevice&& other) noexcept
+Device::Device(Device&& other) noexcept
     : handle_(std::exchange(other.handle_, nullptr)),
       device_info_(std::move(other.device_info_)) {}
 
 // move operator
-HIDDevice& HIDDevice::operator=(HIDDevice&& rhs) noexcept {
+Device& Device::operator=(Device&& rhs) noexcept {
   if (this == &rhs) {
     return *this;
   }
@@ -46,19 +46,19 @@ HIDDevice& HIDDevice::operator=(HIDDevice&& rhs) noexcept {
   return *this;
 }
 
-bool HIDDevice::isValid() const { return handle_ != nullptr; }
+bool Device::isValid() const { return handle_ != nullptr; }
 
-HIDDeviceInfo& HIDDevice::deviceInfo() {
+DeviceInfo& Device::deviceInfo() {
   assert("called on moved-from object" && isValid());
   return device_info_;
 }
 
-std::optional<HIDBuffer> HIDDevice::read(std::size_t max_length, ReadTimeoutMilli timeout) {
+std::optional<HIDData> Device::read(std::size_t max_length, ReadTimeoutMilli timeout) {
   assert("called on moved-from object" && isValid());
 
-  HIDBuffer buf(max_length);
+  HIDData buf(max_length);
 
-  auto buf_ptr = reinterpret_cast<unsigned char*>(buf.data());
+  auto* buf_ptr = reinterpret_cast<unsigned char*>(buf.data());
 
   // Read requested state
   auto bytes_read = hid_read_timeout(handle_, buf_ptr, buf.size(), static_cast<int>(timeout.count()));
@@ -77,10 +77,12 @@ std::optional<HIDBuffer> HIDDevice::read(std::size_t max_length, ReadTimeoutMill
   return buf;
 }
 
-void HIDDevice::write(HIDBuffer const& buf) {
+void Device::write(HIDData const& buf) { write(HIDDataViewConst{buf}); }
+
+void Device::write(HIDDataViewConst buf) {
   assert("called on moved-from object" && isValid());
 
-  auto buf_ptr = reinterpret_cast<unsigned char const*>(buf.data());
+  auto* buf_ptr = reinterpret_cast<unsigned char const*>(buf.data());
   auto bytes_written = hid_write(handle_, buf_ptr, buf.size());
 
   if (bytes_written == buf.size()) {
@@ -100,26 +102,26 @@ void HIDDevice::write(HIDBuffer const& buf) {
 }
 
 // TODO: should i reduce the error count with -ferror-limit=1
-std::optional<HIDReport> HIDDevice::receive_feature_report(ReportID report_id, std::size_t length) {
+std::optional<Report> Device::receive_feature_report(ReportID report_id, std::size_t length) {
   assert("called on moved-from object" && isValid());
 
-  HIDReport report(report_id, length);
+  Report report(report_id, length);
 
-  auto buf_ptr = reinterpret_cast<unsigned char*>(report.data());
+  auto* buf_ptr = reinterpret_cast<unsigned char*>(report.data());
   auto bytes_read = hid_get_feature_report(handle_, buf_ptr, report.size());
 
   if (bytes_read == -1) {
     HIDAPIString err(hid_error(handle_));
-    throw std::runtime_error(std::format("HIDReport receive error: {}", err));
+    throw std::runtime_error(std::format("Report receive error: {}", err));
   }
 
   return report;
 }
 
-void HIDDevice::send_feature_report(HIDReport& report) {
+void Device::send_feature_report(Report& report) {
   assert("called on moved-from object" && isValid());
 
-  auto buf_ptr = reinterpret_cast<unsigned char*>(report.data());
+  auto* buf_ptr = reinterpret_cast<unsigned char*>(report.data());
   auto bytes_written = hid_send_feature_report(handle_, buf_ptr, report.size());
   if (bytes_written == report.size()) {
     return;

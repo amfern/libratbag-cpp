@@ -1,9 +1,9 @@
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
 cc_library(
-    name = "hid_bus_type_internal",
+    name = "bus_type_internal",
     hdrs = [
-        "hid_bus_type_internal.hpp",
+        "bus_type_internal.hpp",
     ],
     visibility = [
         "//hidapi:__subpackages__",
@@ -14,9 +14,9 @@ cc_library(
 )
 
 cc_library(
-    name = "hid_usage_page_internal",
+    name = "usage_page_internal",
     hdrs = [
-        "hid_usage_page_internal.hpp",
+        "usage_page_internal.hpp",
     ],
     visibility = [
         "//hidapi:__subpackages__",
@@ -24,12 +24,12 @@ cc_library(
 )
 
 cc_library(
-    name = "hid_report_internal",
+    name = "report_internal",
     srcs = [
-        "hid_report_internal.cpp",
+        "report_internal.cpp",
     ],
     hdrs = [
-        "hid_report_internal.hpp",
+        "report_internal.hpp",
     ],
     visibility = [
         "//hidapi:__subpackages__",

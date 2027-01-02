@@ -10,9 +10,9 @@
 #include <regex>
 #include <stdexcept>
 
+using hidapi::BusType;
 using hidapi::DeviceID;
-using hidapi::HidBusType;
-using hidapi::HIDDeviceInfo;
+using hidapi::DeviceInfo;
 
 static constexpr hidapi::VendorID G502_VID = 0x046d;
 static constexpr hidapi::ProductID G502_PID = 0xc332;
@@ -23,9 +23,9 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
   //            Because in this code, the std::vector is created, and then a new std::vector returned rom
   //            enumerate_hid_devices is copied over. will the copy constructor be called, Or there will be a copy
   //            elission? If copy elission happens, then i guess it documented in the language somewhere?
-  hidapi::HIDDeviceInfoList deviceInfos;
+  hidapi::DeviceInfoList deviceInfos;
   try {
-    deviceInfos = HIDDeviceInfo::enumerate_hid_devices({G502_VID, G502_PID});
+    deviceInfos = DeviceInfo::enumerate_hid_devices({G502_VID, G502_PID});
   } catch (std::runtime_error e) {
   }
 
@@ -37,13 +37,13 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
   // Single USB can identify as multiple hid devices
   ASSERT_EQ(deviceInfos.size(), 6);
 
-  std::array<hidapi::HIDUsagePage, 6> expectedUsagePages{
-      hidapi::HIDUsagePage::GenericDesktopPage,
-      hidapi::HIDUsagePage::GenericDesktopPage,
-      hidapi::HIDUsagePage::ConsumerPage,
-      hidapi::HIDUsagePage::GenericDesktopPage,
-      hidapi::HIDUsagePage::VendorDefinedStart,
-      hidapi::HIDUsagePage::VendorDefinedStart
+  std::array<hidapi::UsagePage, 6> expectedUsagePages{
+      hidapi::UsagePage::GenericDesktopPage,
+      hidapi::UsagePage::GenericDesktopPage,
+      hidapi::UsagePage::ConsumerPage,
+      hidapi::UsagePage::GenericDesktopPage,
+      hidapi::UsagePage::VendorDefinedStart,
+      hidapi::UsagePage::VendorDefinedStart
   };
   // TODO(ask): Usage enum changes based on the usagePage enum, they are connected.
   //            What would the better way to represent such relationship.
@@ -65,10 +65,10 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
     ASSERT_EQ(info.usage_page(), usagePage);  // eg. 0x01 means (mouse, keyboard)??
     ASSERT_EQ(info.usage(), usage);
     ASSERT_GE(info.interface_number(), 0);
-    ASSERT_EQ(info.bus_type(), HidBusType::USB);
+    ASSERT_EQ(info.bus_type(), BusType::USB);
 
     std::string regex_fmt = std::format(
-        "HIDDeviceInfo\\(path: /dev/hidraw\\d+, deviceId: DeviceID\\(vid: 0x046d, pid: 0xc332\\), serial_number: "
+        "DeviceInfo\\(path: /dev/hidraw\\d+, deviceId: DeviceID\\(vid: 0x046d, pid: 0xc332\\), serial_number: "
         "0E\\d{{10}}, release_number: 0x\\d+, manufacturer_string: Logitech, product_string = Gaming Mouse G502, "
         "usage_page = {}, usage = {:#04x}, interface_number = \\d, bus_type = USB\\)",
         usagePage,

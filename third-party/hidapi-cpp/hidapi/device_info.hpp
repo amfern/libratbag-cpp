@@ -1,7 +1,7 @@
 #pragma once
 
-#include "hidapi/detail/hid_bus_type_internal.hpp"
-#include "hidapi/detail/hid_usage_page_internal.hpp"
+#include "hidapi/detail/bus_type_internal.hpp"
+#include "hidapi/detail/usage_page_internal.hpp"
 
 #include <cstdint>
 #include <string_view>
@@ -28,12 +28,12 @@ class DeviceID {
   ProductID pid_;
 
   friend std::ostream& operator<<(std::ostream& os, DeviceID const& di);
-  friend class HIDDeviceInfo;
+  friend class DeviceInfo;
 };
 
 using DeviceIDList = std::vector<DeviceID>;
 
-class HIDDeviceInfo;
+class DeviceInfo;
 
 // TODO: update hidapi repo to support utf-8 alongside wchat_t
 // By default, the HIDAPI library uses wchar_t in its API for returning strings.
@@ -66,31 +66,31 @@ class HIDAPIString : public std::wstring_view {
 };
 using ReleaseNumber = uint16_t;
 
-using HIDUsagePage = hidapi::detail::HIDUsagePageInternal;
+using UsagePage = hidapi::detail::UsagePageInternal;
 
 // TODO: usage meaning is also an enum that changes based on the UsagePage enum
 using Usage = uint16_t;
 using InterfaceNumber = int32_t;
-using HIDDeviceInfoList = std::vector<HIDDeviceInfo>;
-using HidBusType = hidapi::detail::HidBusTypeInternal;
+using DeviceInfoList = std::vector<DeviceInfo>;
+using BusType = hidapi::detail::BusTypeInternal;
 
-class HIDDeviceInfo {
+class DeviceInfo {
   // orgnaize all other classes methond into the following groups
   // - constructor
   // - assigments
   // - comparitors
   // - member function
  public:
-  static HIDDeviceInfoList enumerate_hid_devices(DeviceID deviceID = {0, 0});
+  static DeviceInfoList enumerate_hid_devices(DeviceID deviceID = {0, 0});
 
-  friend std::ostream& operator<<(std::ostream& os, HIDDeviceInfo const& info);
+  friend std::ostream& operator<<(std::ostream& os, DeviceInfo const& info);
 
-  ~HIDDeviceInfo();  // destructor
+  ~DeviceInfo();  // destructor
 
-  HIDDeviceInfo(HIDDeviceInfo const& other) = delete;           // copy constructor
-  HIDDeviceInfo(HIDDeviceInfo&& other) noexcept;                // move constructor
-  HIDDeviceInfo& operator=(HIDDeviceInfo const& rhs) = delete;  // copy operator
-  HIDDeviceInfo& operator=(HIDDeviceInfo&& rhs) noexcept;       // move operator
+  DeviceInfo(DeviceInfo const& other) = delete;           // copy constructor
+  DeviceInfo(DeviceInfo&& other) noexcept;                // move constructor
+  DeviceInfo& operator=(DeviceInfo const& rhs) = delete;  // copy operator
+  DeviceInfo& operator=(DeviceInfo&& rhs) noexcept;       // move operator
 
   bool isValid() const;
 
@@ -108,16 +108,16 @@ class HIDDeviceInfo {
   HIDAPIString product_string() const;
   /** Usage Page for this Device/Interface
           (Windows/Mac/hidraw only) */
-  HIDUsagePage usage_page() const;
+  UsagePage usage_page() const;
   /** Usage for this Device/Interface
           (Windows/Mac/hidraw only) */
 
   Usage usage() const;
   InterfaceNumber interface_number() const;
-  HidBusType bus_type() const;
+  BusType bus_type() const;
 
  private:
-  explicit HIDDeviceInfo(hid_device_info* device_info);
+  explicit DeviceInfo(hid_device_info* device_info);
 
   struct hid_device_info* device_info_;
 
@@ -148,11 +148,11 @@ struct formatter<hidapi::HIDAPIString> : formatter<string_view> {
 };
 
 template <>
-struct formatter<hidapi::HIDDeviceInfo> : formatter<string_view> {
-  auto format(hidapi::HIDDeviceInfo const& info, auto& ctx) const {
+struct formatter<hidapi::DeviceInfo> : formatter<string_view> {
+  auto format(hidapi::DeviceInfo const& info, auto& ctx) const {
     return format_to(
         ctx.out(),
-        "HIDDeviceInfo(path: {}, deviceId: {}, serial_number: {}, "
+        "DeviceInfo(path: {}, deviceId: {}, serial_number: {}, "
         "release_number: {:#05x}, "
         "manufacturer_string: {}, product_string = {}, usage_page "
         "= {}, usage = {:#04x}, interface_number = {}, bus_type = {})",

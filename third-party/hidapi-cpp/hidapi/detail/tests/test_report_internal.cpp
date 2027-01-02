@@ -1,4 +1,4 @@
-#include "hidapi/detail/hid_report_internal.hpp"
+#include "hidapi/detail/report_internal.hpp"
 
 #include "gtest/gtest.h"
 
@@ -9,8 +9,8 @@
 //       So the compiler will validate the code, even if it's going to be
 //       optimized later. And if it has side effects like assert, it will aslo
 //       run the code.
-TEST(HidReportInternalTest, CanInitialize) {
-  hidapi::detail::HIDReportInternal report(hidapi::detail::ReportID{0x77}, std::size_t{16});
+TEST(ReportInternalTest, CanInitialize) {
+  hidapi::detail::ReportInternal report(hidapi::detail::ReportID{0x77}, std::size_t{16});
   auto data = report.reportData();
   data[0] = {0};
   data[1] = {1};
@@ -20,22 +20,22 @@ TEST(HidReportInternalTest, CanInitialize) {
   data[5] = {5};
   data[6] = {6};
 
-  ASSERT_EQ(report.reportId(), std::byte{0x77});
+  ASSERT_EQ(report.reportID(), std::byte{0x77});
   ASSERT_EQ(data[0], std::byte{0});
   ASSERT_EQ(data[6], std::byte{6});
   ASSERT_EQ(data[7], std::byte{0});
 }
 
-TEST(HidReportInternalTest, CanInitializeWithZero) {
-  hidapi::detail::HIDReportInternal report(hidapi::detail::ReportID{0x77}, std::size_t{0});
+TEST(ReportInternalTest, CanInitializeWithZero) {
+  hidapi::detail::ReportInternal report(hidapi::detail::ReportID{0x77}, std::size_t{0});
   auto data = report.reportData();
 
-  ASSERT_EQ(report.reportId(), std::byte{0x77});
+  ASSERT_EQ(report.reportID(), std::byte{0x77});
   ASSERT_EQ(data.size(), std::size_t{0});
 }
 
-TEST(HidReportInternalTest, CanInitiazlieAnyNumberOfbytes) {
-  hidapi::detail::HIDReportInternal report(
+TEST(ReportInternalTest, CanInitiazlieAnyNumberOfbytes) {
+  hidapi::detail::ReportInternal report(
       hidapi::detail::ReportID{0x77},
       std::byte{0},
       std::byte{1},
@@ -56,18 +56,18 @@ TEST(HidReportInternalTest, CanInitiazlieAnyNumberOfbytes) {
   );
 }
 
-TEST(HidReportInternalTest, CanInitializeFromBuffer) {
+TEST(ReportInternalTest, CanInitializeFromBuffer) {
   unsigned char c_api_fill_raw_data[] = {0x77, 1, 2, 3, 4, 5, 6};
 
   // preallocate report object
-  hidapi::detail::HIDReportInternal report(hidapi::detail::ReportID{}, std::ssize(c_api_fill_raw_data));
+  hidapi::detail::ReportInternal report(hidapi::detail::ReportID{}, std::ssize(c_api_fill_raw_data));
 
   // mimic C-API populating the storage
   std::ranges::copy(c_api_fill_raw_data, reinterpret_cast<unsigned char*>(report.data()));
 
   auto data = report.reportData();
 
-  ASSERT_EQ(report.reportId(), hidapi::detail::ReportID{0x77});
+  ASSERT_EQ(report.reportID(), hidapi::detail::ReportID{0x77});
   ASSERT_EQ(data[0], std::byte{1});
   ASSERT_EQ(data[1], std::byte{2});
   ASSERT_EQ(data[2], std::byte{3});
@@ -76,15 +76,15 @@ TEST(HidReportInternalTest, CanInitializeFromBuffer) {
   ASSERT_EQ(data[5], std::byte{6});
 }
 
-TEST(HidReportInternalTest, CanInitializeFromContainer) {
+TEST(ReportInternalTest, CanInitializeFromContainer) {
   std::vector<std::byte> buf{std::byte{1}, std::byte{2}, std::byte{3}, std::byte{4}, std::byte{5}, std::byte{6}};
 
   // preallocate report object
-  hidapi::detail::HIDReportInternal report(hidapi::detail::ReportID{0x22}, hidapi::detail::ReportData{buf});
+  hidapi::detail::ReportInternal report(hidapi::detail::ReportID{0x22}, buf);
 
   auto data = report.reportData();
 
-  ASSERT_EQ(report.reportId(), hidapi::detail::ReportID{0x22});
+  ASSERT_EQ(report.reportID(), hidapi::detail::ReportID{0x22});
   ASSERT_EQ(data[0], std::byte{1});
   ASSERT_EQ(data[1], std::byte{2});
   ASSERT_EQ(data[2], std::byte{3});

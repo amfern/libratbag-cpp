@@ -44,12 +44,12 @@ yes! the reason for using reference
 5. Write the code how i want to do
 6. The see if it's possible to optimize
 7. Profile, if the speed is actually important for that function, if it's called many times a second or impact the latency of the program
-8. things that are refernce types, even just pointers, even that doesn't own the object, It's up to the user to treat the reference they received with approproiate care for life of the source object. The user needs to be aware that this is a reference and it points to something in this HIDReport, so if it this hid report goes out of scope, this referfence becomes invalid
+8. things that are refernce types, even just pointers, even that doesn't own the object, It's up to the user to treat the reference they received with approproiate care for life of the source object. The user needs to be aware that this is a reference and it points to something in this Report, so if it this hid report goes out of scope, this referfence becomes invalid
 9. Have reference only as a parameter type, so you know it will outlive the entierly of the function call
 10. As a local variable where you can see the scope it reffering to, And that's the limit, unless i write my own view.
 
 // when writing classes make, mind the lifetime of a retruned stuff from class member function to return it
-// The user needs to be aware that this is a reference and it points to something in this HIDReport, so if it this hid report goes out of scope, this referfence becomes invalid
+// The user needs to be aware that this is a reference and it points to something in this Report, so if it this hid report goes out of scope, this referfence becomes invalid
 // things that are refernce types, even just pointers, even that doesn't own the object.
 // - Have them only as a parameter type, so you know it will outlive the entierly of the function call
 // - As a local variable where you can see the scope it reffering to
@@ -65,7 +65,7 @@ yes! the reason for using reference
 // TODO: read about https://www.sandordargo.com/blog/2025/02/05/cpp26-erroneous-behaviour
 
 // TODO: why do i need to tell c++ to use default comparator, why can't it just be the deafult behavior?
-// bool operator==(const HIDReportInternal& rhs) const = default;
+// bool operator==(const ReportInternal& rhs) const = default;
 // I assume the default would just compare all members?
 // Answer: history... bascially only in c++20 it was alloed to have default comperator, before that having defualt comparator would make the wrong thing???? the copy constructor doesn't have any
 

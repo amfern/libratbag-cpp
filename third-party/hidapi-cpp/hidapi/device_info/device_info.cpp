@@ -31,7 +31,7 @@ std::ostream& operator<<(std::ostream& os, HIDAPIString const& s) {
   return os;
 }
 
-HIDDeviceInfoList HIDDeviceInfo::enumerate_hid_devices(DeviceID deviceID) {
+DeviceInfoList DeviceInfo::enumerate_hid_devices(DeviceID deviceID) {
   struct hid_device_info* cur_dev;
   cur_dev = hid_enumerate(deviceID.vid(), deviceID.pid());  // 0,0 = find all devices
 
@@ -43,10 +43,10 @@ HIDDeviceInfoList HIDDeviceInfo::enumerate_hid_devices(DeviceID deviceID) {
     throw std::runtime_error(std::format("Failed to enumarate HID devices: {}", err));
   }
 
-  HIDDeviceInfoList deviceInfos;
+  DeviceInfoList deviceInfos;
 
   while (cur_dev) {
-    deviceInfos.emplace_back(HIDDeviceInfo(cur_dev));
+    deviceInfos.emplace_back(DeviceInfo(cur_dev));
     cur_dev = cur_dev->next;
   }
 
@@ -60,7 +60,7 @@ HIDDeviceInfoList HIDDeviceInfo::enumerate_hid_devices(DeviceID deviceID) {
 // braces will be elements.
 // 3. MyClass{} will call constructor as if ()
 // 4. {} It's a C++ things, uniform initialization feature.
-HIDDeviceInfo::HIDDeviceInfo(hid_device_info* device_info)
+DeviceInfo::DeviceInfo(hid_device_info* device_info)
     : device_info_(device_info),
       hid_path_(device_info_->path),
       device_id_(DeviceID{device_info_->vendor_id, device_info_->product_id}),
@@ -68,7 +68,7 @@ HIDDeviceInfo::HIDDeviceInfo(hid_device_info* device_info)
       manufacturer_string_(device_info_->manufacturer_string),
       product_string_(device_info_->product_string) {}
 
-HIDDeviceInfo::~HIDDeviceInfo() {
+DeviceInfo::~DeviceInfo() {
   if (isValid()) {
     // We remove the next element to prevent from the hid_free_enumeration
     // deleting them.
@@ -80,7 +80,7 @@ HIDDeviceInfo::~HIDDeviceInfo() {
 }
 
 // move constructor
-HIDDeviceInfo::HIDDeviceInfo(HIDDeviceInfo&& other) noexcept
+DeviceInfo::DeviceInfo(DeviceInfo&& other) noexcept
     : device_info_(std::exchange(other.device_info_, nullptr)),
       hid_path_(std::exchange(other.hid_path_, HIDPath{})),
       device_id_(std::exchange(other.device_id_, DeviceID{0, 0})),
@@ -89,7 +89,7 @@ HIDDeviceInfo::HIDDeviceInfo(HIDDeviceInfo&& other) noexcept
       product_string_(std::exchange(other.product_string_, HIDAPIString{})) {}
 
 // move operator
-HIDDeviceInfo& HIDDeviceInfo::operator=(HIDDeviceInfo&& rhs) noexcept {
+DeviceInfo& DeviceInfo::operator=(DeviceInfo&& rhs) noexcept {
   if (this == &rhs) {
     return *this;
   }
@@ -109,9 +109,9 @@ HIDDeviceInfo& HIDDeviceInfo::operator=(HIDDeviceInfo&& rhs) noexcept {
   return *this;
 }
 
-bool HIDDeviceInfo::isValid() const { return device_info_ != nullptr; }
+bool DeviceInfo::isValid() const { return device_info_ != nullptr; }
 
-HIDPath HIDDeviceInfo::path() const {
+HIDPath DeviceInfo::path() const {
   // clang-tidy can detect use-after-move, but still should check if the object
   // is valid, because some cases clang-tidy won't be able to catch.
   // https://clang.llvm.org/extra/clang-tidy/checks/bugprone/use-after-move.html
@@ -121,52 +121,52 @@ HIDPath HIDDeviceInfo::path() const {
   return hid_path_;
 }
 
-DeviceID HIDDeviceInfo::device_id() const {
+DeviceID DeviceInfo::device_id() const {
   assert("called on moved-from object" && isValid());
   return device_id_;
 }
 
-HIDAPIString HIDDeviceInfo::serial_number() const {
+HIDAPIString DeviceInfo::serial_number() const {
   assert("called on moved-from object" && isValid());
   return serial_number_;
 }
 
-ReleaseNumber HIDDeviceInfo::release_number() const {
+ReleaseNumber DeviceInfo::release_number() const {
   assert("called on moved-from object" && isValid());
   return device_info_->release_number;
 }
 
-HIDAPIString HIDDeviceInfo::manufacturer_string() const {
+HIDAPIString DeviceInfo::manufacturer_string() const {
   assert("called on moved-from object" && isValid());
   return manufacturer_string_;
 }
 
-HIDAPIString HIDDeviceInfo::product_string() const {
+HIDAPIString DeviceInfo::product_string() const {
   assert("called on moved-from object" && isValid());
   return product_string_;
 }
 
-HIDUsagePage HIDDeviceInfo::usage_page() const {
+UsagePage DeviceInfo::usage_page() const {
   assert("called on moved-from object" && isValid());
-  return HIDUsagePage{device_info_->usage_page};
+  return UsagePage{device_info_->usage_page};
 }
 
-Usage HIDDeviceInfo::usage() const {
+Usage DeviceInfo::usage() const {
   assert("called on moved-from object" && isValid());
   return device_info_->usage;
 }
 
-InterfaceNumber HIDDeviceInfo::interface_number() const {
+InterfaceNumber DeviceInfo::interface_number() const {
   assert("called on moved-from object" && isValid());
   return device_info_->interface_number;
 }
 
-HidBusType HIDDeviceInfo::bus_type() const {
+BusType DeviceInfo::bus_type() const {
   assert("called on moved-from object" && isValid());
-  return static_cast<HidBusType>(device_info_->bus_type);
+  return static_cast<BusType>(device_info_->bus_type);
 }
 
-std::ostream& operator<<(std::ostream& os, HIDDeviceInfo const& info) {
+std::ostream& operator<<(std::ostream& os, DeviceInfo const& info) {
   os << std::format("{}", info);
   return os;
 }
