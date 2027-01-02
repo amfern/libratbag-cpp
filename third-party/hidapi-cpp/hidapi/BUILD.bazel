@@ -1,5 +1,6 @@
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
+# TODO: rename the file to report.hpp to match others
 cc_library(
     name = "report",
     hdrs = [
@@ -9,6 +10,20 @@ cc_library(
     deps = [
         "//hidapi/detail:report_internal",
         "@hidapi//:headers",
+    ],
+)
+
+cc_library(
+    name = "usage",
+    srcs = [
+        "usage/usage.cpp",
+    ],
+    hdrs = [
+        "usage.hpp",
+    ],
+    visibility = ["//hidapi:__subpackages__"],
+    deps = [
+        "//hidapi/detail:usage_page_internal",
     ],
 )
 
@@ -29,8 +44,8 @@ cc_library(
         "//tests:__subpackages__",
     ],
     deps = [
+        ":usage",
         "//hidapi/detail:bus_type_internal",
-        "//hidapi/detail:usage_page_internal",
         "@hidapi//:headers",
     ],
 )

@@ -66,7 +66,9 @@ DeviceInfo::DeviceInfo(hid_device_info* device_info)
       device_id_(DeviceID{device_info_->vendor_id, device_info_->product_id}),
       serial_number_(device_info_->serial_number),
       manufacturer_string_(device_info_->manufacturer_string),
-      product_string_(device_info_->product_string) {}
+      product_string_(device_info_->product_string) {
+  usages_.emplace_back(UsagePage{device_info_->usage_page}, UsageID{device_info_->usage});
+}
 
 DeviceInfo::~DeviceInfo() {
   if (isValid()) {
@@ -86,7 +88,8 @@ DeviceInfo::DeviceInfo(DeviceInfo&& other) noexcept
       device_id_(std::exchange(other.device_id_, DeviceID{0, 0})),
       serial_number_(std::exchange(other.serial_number_, HIDAPIString{})),
       manufacturer_string_(std::exchange(other.manufacturer_string_, HIDAPIString{})),
-      product_string_(std::exchange(other.product_string_, HIDAPIString{})) {}
+      product_string_(std::exchange(other.product_string_, HIDAPIString{})),
+      usages_(std::exchange(other.usages_, UsageList{})) {}
 
 // move operator
 DeviceInfo& DeviceInfo::operator=(DeviceInfo&& rhs) noexcept {
@@ -105,6 +108,7 @@ DeviceInfo& DeviceInfo::operator=(DeviceInfo&& rhs) noexcept {
   this->serial_number_ = std::exchange(rhs.serial_number_, HIDAPIString{});
   this->manufacturer_string_ = std::exchange(rhs.manufacturer_string_, HIDAPIString{});
   this->product_string_ = std::exchange(rhs.product_string_, HIDAPIString{});
+  this->usages_ = std::exchange(rhs.usages_, UsageList{});
 
   return *this;
 }
@@ -146,14 +150,9 @@ HIDAPIString DeviceInfo::product_string() const {
   return product_string_;
 }
 
-UsagePage DeviceInfo::usage_page() const {
+UsageListView DeviceInfo::usages() const {
   assert("called on moved-from object" && isValid());
-  return UsagePage{device_info_->usage_page};
-}
-
-Usage DeviceInfo::usage() const {
-  assert("called on moved-from object" && isValid());
-  return device_info_->usage;
+  return std::span{usages_};
 }
 
 InterfaceNumber DeviceInfo::interface_number() const {

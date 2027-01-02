@@ -47,8 +47,8 @@ TEST_F(DeviceInfoTestSuit, EnumarateDevicesCompareToHidAPI) {
     ASSERT_EQ(info.release_number(), cur_dev->release_number);
     ASSERT_EQ(info.manufacturer_string(), cur_dev->manufacturer_string);
     ASSERT_EQ(info.product_string(), cur_dev->product_string);
-    ASSERT_EQ(info.usage_page(), usage_page);
-    ASSERT_EQ(info.usage(), cur_dev->usage);
+    ASSERT_EQ(info.usages()[0].page(), usage_page);
+    ASSERT_EQ(info.usages()[0].usage_id(), cur_dev->usage);
     ASSERT_EQ(info.interface_number(), cur_dev->interface_number);
     ASSERT_EQ(info.bus_type(), bus_type);
 
@@ -61,7 +61,7 @@ TEST_F(DeviceInfoTestSuit, EnumarateDevicesCompareToHidAPI) {
         "DeviceInfo(path: {}, deviceId: DeviceID(vid: {:#06x}, pid: "
         "{:#06x}), serial_number: {}, release_number: {:#05x}, manufacturer_string: "
         "{}, "
-        "product_string = {}, usage_page = {}, usage = {:#04x}, "
+        "product_string = {}, usages = [Usage(page: {}, usage: {:#06x})], "
         "interface_number = {}, bus_type = {})",
         cur_dev->path,
         cur_dev->vendor_id,

@@ -16,8 +16,7 @@ TEST(DeviceInfoTest, CanEnumarate) {
   EXPECT_EQ(deviceInfo.release_number(), 1);
   EXPECT_EQ(deviceInfo.manufacturer_string().toString(), "mock manufacturer");
   EXPECT_EQ(deviceInfo.product_string().toString(), "mock product");
-  EXPECT_EQ(deviceInfo.usage_page(), hidapi::UsagePage::SimulationControlsPage);
-  EXPECT_EQ(deviceInfo.usage(), 3);
+  EXPECT_EQ(deviceInfo.usages()[0], hidapi::Usage(hidapi::UsagePage::SimulationControlsPage, 3));
   EXPECT_EQ(deviceInfo.interface_number(), 4);
   EXPECT_EQ(deviceInfo.bus_type(), hidapi::BusType::SPI);
 }
@@ -32,8 +31,7 @@ TEST(DeviceInfoTest, CanEnumarateSpecificDevice) {
   EXPECT_EQ(deviceInfo.release_number(), 1);
   EXPECT_EQ(deviceInfo.manufacturer_string().toString(), "mock manufacturer");
   EXPECT_EQ(deviceInfo.product_string().toString(), "mock product");
-  EXPECT_EQ(deviceInfo.usage_page(), hidapi::UsagePage::SimulationControlsPage);
-  EXPECT_EQ(deviceInfo.usage(), 3);
+  EXPECT_EQ(deviceInfo.usages()[0], hidapi::Usage(hidapi::UsagePage::SimulationControlsPage, 3));
   EXPECT_EQ(deviceInfo.interface_number(), 4);
   EXPECT_EQ(deviceInfo.bus_type(), hidapi::BusType::SPI);
 }
@@ -51,8 +49,7 @@ TEST(DeviceInfoTest, CanMove) {
   EXPECT_EQ(newDeviceInfo.release_number(), 1);
   EXPECT_EQ(newDeviceInfo.manufacturer_string(), L"mock manufacturer");
   EXPECT_EQ(newDeviceInfo.product_string(), L"mock product");
-  EXPECT_EQ(newDeviceInfo.usage_page(), hidapi::UsagePage::SimulationControlsPage);
-  EXPECT_EQ(newDeviceInfo.usage(), 3);
+  EXPECT_EQ(newDeviceInfo.usages()[0], hidapi::Usage(hidapi::UsagePage::SimulationControlsPage, 3));
   EXPECT_EQ(newDeviceInfo.interface_number(), 4);
   EXPECT_EQ(newDeviceInfo.bus_type(), hidapi::BusType::SPI);
 
@@ -78,8 +75,7 @@ TEST(DeviceInfoTest, CanMove) {
   ASSERT_DEATH(movedFrom.release_number(), ".*called on moved-from object");
   ASSERT_DEATH(movedFrom.manufacturer_string(), ".*called on moved-from object");
   ASSERT_DEATH(movedFrom.product_string(), ".*called on moved-from object");
-  ASSERT_DEATH(movedFrom.usage_page(), ".*called on moved-from object");
-  ASSERT_DEATH(movedFrom.usage(), ".*called on moved-from object");
+  ASSERT_DEATH(movedFrom.usages(), ".*called on moved-from object");
   ASSERT_DEATH(movedFrom.interface_number(), ".*called on moved-from object");
   ASSERT_DEATH(movedFrom.bus_type(), ".*called on moved-from object");
 
@@ -91,8 +87,7 @@ TEST(DeviceInfoTest, CanMove) {
   EXPECT_EQ(movedFrom.release_number(), 1);
   EXPECT_EQ(movedFrom.manufacturer_string().toString(), "mock manufacturer");
   EXPECT_EQ(movedFrom.product_string().toString(), "mock product");
-  EXPECT_EQ(movedFrom.usage_page(), hidapi::UsagePage::SimulationControlsPage);
-  EXPECT_EQ(movedFrom.usage(), 0x03);
+  EXPECT_EQ(movedFrom.usages()[0], hidapi::Usage(hidapi::UsagePage::SimulationControlsPage, 3));
   EXPECT_EQ(movedFrom.interface_number(), 4);
   EXPECT_EQ(movedFrom.bus_type(), hidapi::BusType::SPI);
 }
@@ -119,6 +114,6 @@ TEST(DeviceInfoTest, CanPrintFormat) {
       "DeviceInfo(path: /mock/path, deviceId: DeviceID(vid: 0x1234, pid: "
       "0x4321), serial_number: serial number, release_number: 0x001, "
       "manufacturer_string: mock manufacturer, product_string = mock product, "
-      "usage_page = SimulationControlsPage, usage = 0x03, interface_number = 4, bus_type = SPI)"
+      "usages = [Usage(page: SimulationControlsPage, usage: 0x0003)], interface_number = 4, bus_type = SPI)"
   );
 }

@@ -1,9 +1,10 @@
 #pragma once
 
 #include "hidapi/detail/bus_type_internal.hpp"
-#include "hidapi/detail/usage_page_internal.hpp"
+#include "hidapi/usage.hpp"
 
 #include <cstdint>
+#include <span>
 #include <string_view>
 #include <vector>
 
@@ -66,10 +67,6 @@ class HIDAPIString : public std::wstring_view {
 };
 using ReleaseNumber = uint16_t;
 
-using UsagePage = hidapi::detail::UsagePageInternal;
-
-// TODO: usage meaning is also an enum that changes based on the UsagePage enum
-using Usage = uint16_t;
 using InterfaceNumber = int32_t;
 using DeviceInfoList = std::vector<DeviceInfo>;
 using BusType = hidapi::detail::BusTypeInternal;
@@ -108,11 +105,13 @@ class DeviceInfo {
   HIDAPIString product_string() const;
   /** Usage Page for this Device/Interface
           (Windows/Mac/hidraw only) */
-  UsagePage usage_page() const;
+
+  // TODO(ask): should i use "const &auto" or std::span<> to return an view to the std::vector object
+  std::span<Usage const> usages() const;
   /** Usage for this Device/Interface
           (Windows/Mac/hidraw only) */
 
-  Usage usage() const;
+  // TODO: move usage to private detail only implementation
   InterfaceNumber interface_number() const;
   BusType bus_type() const;
 
@@ -126,6 +125,7 @@ class DeviceInfo {
   HIDAPIString serial_number_;
   HIDAPIString manufacturer_string_;
   HIDAPIString product_string_;
+  UsageList usages_;
 };
 
 }  // namespace hidapi
@@ -154,16 +154,17 @@ struct formatter<hidapi::DeviceInfo> : formatter<string_view> {
         ctx.out(),
         "DeviceInfo(path: {}, deviceId: {}, serial_number: {}, "
         "release_number: {:#05x}, "
-        "manufacturer_string: {}, product_string = {}, usage_page "
-        "= {}, usage = {:#04x}, interface_number = {}, bus_type = {})",
+        "manufacturer_string: {}, product_string = {}, usages "
+        "= {}, interface_number = {}, bus_type = {})",
         info.path(),
         info.device_id(),
         info.serial_number(),
         info.release_number(),
         info.manufacturer_string(),
         info.product_string(),
-        info.usage_page(),
-        info.usage(),
+        info.usages(),
+        // std::to_underlying(info.usage_pages()),
+        // info.usage(),
         info.interface_number(),
         info.bus_type()
     );
