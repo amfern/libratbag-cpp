@@ -23,7 +23,7 @@ cc_library(
     ],
     visibility = ["//hidapi:__subpackages__"],
     deps = [
-        "//hidapi/detail:hid_usage_page_internal",
+        "//hidapi/detail:usage_page_internal",
     ],
 )
 

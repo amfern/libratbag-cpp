@@ -1,4 +1,4 @@
-#include "hidapi/detail/hid_usage_page_internal.hpp"
+#include "hidapi/detail/usage_page_internal.hpp"
 
 #include <span>
 #include <utility>
@@ -6,36 +6,36 @@
 
 namespace hidapi {
 
-// TODO: use std::variant here, because this variable type depends on HIDUsagePage value
+// TODO: use std::variant here, because this variable type depends on UsagePage value
 // TODO: usage meaning is also an enum that changes based on the UsagePage enum
-using HIDUsageID = uint16_t;
-using HIDUsagePage = hidapi::detail::HIDUsagePageInternal;
+using UsageID = uint16_t;
+using UsagePage = hidapi::detail::UsagePageInternal;
 
-class HIDUsage {
+class Usage {
  public:
-  HIDUsage(HIDUsagePage page, HIDUsageID usage_id);
+  Usage(UsagePage page, UsageID usage_id);
 
-  HIDUsagePage page() const;
-  HIDUsageID usage_id() const;
+  UsagePage page() const;
+  UsageID usage_id() const;
 
-  bool operator==(HIDUsage const&) const = default;
+  bool operator==(Usage const&) const = default;
 
  private:
-  HIDUsagePage page_;
-  HIDUsageID usage_id_;
+  UsagePage page_;
+  UsageID usage_id_;
 };
 
-using HIDUsageList = std::vector<hidapi::HIDUsage>;
-using HIDUsageListView = std::span<hidapi::HIDUsage const>;
+using UsageList = std::vector<hidapi::Usage>;
+using UsageListView = std::span<hidapi::Usage const>;
 
 }  // namespace hidapi
 
 namespace std {
 
 template <>
-struct formatter<hidapi::HIDUsage> : formatter<string_view> {
-  auto format(hidapi::HIDUsage const& usage, auto& ctx) const {
-    return format_to(ctx.out(), "HIDUsage(page: {}, usage: {:#06x})", usage.page(), usage.usage_id());
+struct formatter<hidapi::Usage> : formatter<string_view> {
+  auto format(hidapi::Usage const& usage, auto& ctx) const {
+    return format_to(ctx.out(), "Usage(page: {}, usage: {:#06x})", usage.page(), usage.usage_id());
   }
 };
 }  // namespace std

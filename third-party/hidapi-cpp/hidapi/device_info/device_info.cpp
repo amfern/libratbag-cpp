@@ -67,7 +67,7 @@ DeviceInfo::DeviceInfo(hid_device_info* device_info)
       serial_number_(device_info_->serial_number),
       manufacturer_string_(device_info_->manufacturer_string),
       product_string_(device_info_->product_string) {
-  usages_.emplace_back(HIDUsagePage{device_info_->usage_page}, HIDUsageID{device_info_->usage});
+  usages_.emplace_back(UsagePage{device_info_->usage_page}, UsageID{device_info_->usage});
 }
 
 DeviceInfo::~DeviceInfo() {
@@ -89,7 +89,7 @@ DeviceInfo::DeviceInfo(DeviceInfo&& other) noexcept
       serial_number_(std::exchange(other.serial_number_, HIDAPIString{})),
       manufacturer_string_(std::exchange(other.manufacturer_string_, HIDAPIString{})),
       product_string_(std::exchange(other.product_string_, HIDAPIString{})),
-      usages_(std::exchange(other.usages_, HIDUsageList{})) {}
+      usages_(std::exchange(other.usages_, UsageList{})) {}
 
 // move operator
 DeviceInfo& DeviceInfo::operator=(DeviceInfo&& rhs) noexcept {
@@ -108,7 +108,7 @@ DeviceInfo& DeviceInfo::operator=(DeviceInfo&& rhs) noexcept {
   this->serial_number_ = std::exchange(rhs.serial_number_, HIDAPIString{});
   this->manufacturer_string_ = std::exchange(rhs.manufacturer_string_, HIDAPIString{});
   this->product_string_ = std::exchange(rhs.product_string_, HIDAPIString{});
-  this->usages_ = std::exchange(rhs.usages_, HIDUsageList{});
+  this->usages_ = std::exchange(rhs.usages_, UsageList{});
 
   return *this;
 }
@@ -150,13 +150,7 @@ HIDAPIString DeviceInfo::product_string() const {
   return product_string_;
 }
 
-
-// HIDUsagePage HIDDeviceInfo::usage_page() const {
-//   assert("called on moved-from object" && isValid());
-//   return HIDUsagePage{device_info_->usage_page};
-// }
-
-HIDUsageListView HIDDeviceInfo::usages() const {
+UsageListView DeviceInfo::usages() const {
   assert("called on moved-from object" && isValid());
   return std::span{usages_};
 }

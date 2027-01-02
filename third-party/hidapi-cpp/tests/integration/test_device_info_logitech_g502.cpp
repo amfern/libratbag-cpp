@@ -13,6 +13,7 @@
 using hidapi::BusType;
 using hidapi::DeviceID;
 using hidapi::DeviceInfo;
+using hidapi::UsagePage;
 
 static constexpr hidapi::VendorID G502_VID = 0x046d;
 static constexpr hidapi::ProductID G502_PID = 0xc332;
@@ -39,13 +40,13 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
 
   // TODO(ask): Usage enum changes based on the usagePage enum, they are connected.
   //            What would the better way to represent such relationship.
-  std::array<hidapi::HIDUsage, 6> usages{
-      hidapi::HIDUsage{HIDUsagePage::GenericDesktopPage, 0x02},
-      hidapi::HIDUsage{HIDUsagePage::GenericDesktopPage, 0x06},
-      hidapi::HIDUsage{HIDUsagePage::ConsumerPage, 0x01},
-      hidapi::HIDUsage{HIDUsagePage::GenericDesktopPage, 0x80},
-      hidapi::HIDUsage{HIDUsagePage::VendorDefinedStart, 0x01},
-      hidapi::HIDUsage{HIDUsagePage::VendorDefinedStart, 0x02},
+  std::array<hidapi::Usage, 6> usages{
+      hidapi::Usage{UsagePage::GenericDesktopPage, 0x02},
+      hidapi::Usage{UsagePage::GenericDesktopPage, 0x06},
+      hidapi::Usage{UsagePage::ConsumerPage, 0x01},
+      hidapi::Usage{UsagePage::GenericDesktopPage, 0x80},
+      hidapi::Usage{UsagePage::VendorDefinedStart, 0x01},
+      hidapi::Usage{UsagePage::VendorDefinedStart, 0x02},
   };
 
   // C++23 structured binding with zip view
@@ -68,7 +69,7 @@ TEST(DeviceTestSuit, ListDeviceLogitechG502Info) {
     std::string regex_fmt = std::format(
         "DeviceInfo\\(path: /dev/hidraw\\d+, deviceId: DeviceID\\(vid: 0x046d, pid: 0xc332\\), serial_number: "
         "0E\\d{{10}}, release_number: 0x\\d+, manufacturer_string: Logitech, product_string = Gaming Mouse G502, "
-        "usages = \\[HIDUsage\\(page: {}, usage: {:#06x}\\)\\], interface_number = \\d, bus_type = USB\\)",
+        "usages = \\[Usage\\(page: {}, usage: {:#06x}\\)\\], interface_number = \\d, bus_type = USB\\)",
         usage.page(),
         usage.usage_id()
     );

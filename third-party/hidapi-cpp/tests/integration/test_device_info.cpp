@@ -61,7 +61,7 @@ TEST_F(DeviceInfoTestSuit, EnumarateDevicesCompareToHidAPI) {
         "DeviceInfo(path: {}, deviceId: DeviceID(vid: {:#06x}, pid: "
         "{:#06x}), serial_number: {}, release_number: {:#05x}, manufacturer_string: "
         "{}, "
-        "product_string = {}, usages = [HIDUsage(page: {}, usage: {:#06x})], "
+        "product_string = {}, usages = [Usage(page: {}, usage: {:#06x})], "
         "interface_number = {}, bus_type = {})",
         cur_dev->path,
         cur_dev->vendor_id,
