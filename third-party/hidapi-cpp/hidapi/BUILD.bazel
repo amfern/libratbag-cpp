@@ -44,8 +44,8 @@ cc_library(
         "//tests:__subpackages__",
     ],
     deps = [
-        "//hidapi/detail:bus_type_internal",
         ":usage",
+        "//hidapi/detail:bus_type_internal",
         "@hidapi//:headers",
     ],
 )
